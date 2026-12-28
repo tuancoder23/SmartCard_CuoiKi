@@ -8,3 +8,8 @@ target/
 *.key
 *.p12
 .idea/
+.env
+.env.*
+!.env.example
+*.log
+*.pid

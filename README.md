@@ -1,6 +1,6 @@
-# Smart Card quản lý mượn/trả thiết bị — Giai đoạn 1
+# Smart Card quản lý mượn/trả thiết bị — Giai đoạn 1 và 2
 
-Applet Java Card Classic, công cụ host `javax.smartcardio`, kiểm thử jCardSim và tài liệu kỹ thuật. Chưa triển khai JavaFX, React, Spring Boot hoặc MySQL.
+Applet Java Card Classic, công cụ host `javax.smartcardio`, kiểm thử jCardSim và backend Spring Boot/MySQL. Các hướng dẫn Giai đoạn 1 bên dưới được giữ nguyên; hướng dẫn Backend Giai đoạn 2 ở cuối trang. Chưa triển khai JavaFX hoặc React.
 
 ## Chạy kiểm thử
 
@@ -47,3 +47,24 @@ Package AID: `F0455155495001`; Applet AID: `F045515549500101`. Đây là AID th�
 - [Interface cho giai đoạn sau](docs/PHASE2_INTERFACES.md).
 
 PIN cố định chỉ xuất hiện trong fixture kiểm thử và ví dụ hướng dẫn. Công cụ phát hành thực tế phải dùng `CardClient.temporaryPin()`, bàn giao PIN qua kênh riêng và không ghi PIN/APDU chứa PIN vào log.
+
+## Backend Giai đoạn 2
+
+Backend độc lập tại `backend/`, Java21/Spring Boot3.5.16, Flyway và MySQL8. Trên máy hiện tại MySQL8 chạy **8081**; cổng3306 thuộc MySQL9.5. Copy `.env.example` thành `.env`, cấu hình DB credentials cục bộ; không commit `.env`.
+
+```powershell
+# Build và kiểm thử trên schema MySQL test riêng:
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/TestBackend.ps1
+# Chạy và hỏi thông tin Admin ban đầu tại terminal nếu chưa cấu hình:
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/StartBackend.ps1 -BootstrapAdmin
+```
+
+Không có password Admin mặc định. Chỉ bootstrap khi admin_users còn trống; password được hash bằng BCrypt. Swagger sau khi chạy: `http://127.0.0.1:8080/swagger-ui/index.html`. Dừng bằng Ctrl+C. Root POM và BuildCap vẫn chỉ dành cho Giai đoạn1; không chạy backend bằng root `mvn spring-boot:run`.
+
+- [Setup MySQL/Workbench và biến môi trường](docs/DATABASE_SETUP_GUIDE.md).
+- [Kiến trúc backend](docs/PHASE2_ARCHITECTURE.md), [schema](docs/DATABASE_DESIGN.md), [ERD](docs/DATABASE_ERD.md).
+- [API](docs/REST_API_SPECIFICATION.md), [OpenAPI JSON](docs/OPENAPI_PHASE2.json).
+- [Authentication](docs/AUTHENTICATION_FLOW.md), [issuance](docs/CARD_ISSUANCE_FLOW.md), [transaction proof](docs/TRANSACTION_AUTHORIZATION.md), [mượn/trả](docs/BORROW_RETURN_FLOW.md).
+- [Bảo mật và giới hạn](docs/PHASE2_SECURITY_DESIGN.md), [báo cáo kiểm thử](docs/PHASE2_TEST_REPORT.md), [interface Giai đoạn3](docs/PHASE3_INTERFACES.md).
+
+Các kiểm thử backend dùng **MySQL thật và chữ ký Applet jCardSim thật**; jCardSim chỉ có ở test classpath. Các mục JAVACOS/thẻ vật lý chưa nghiệm thu của Giai đoạn1 vẫn được ghi riêng, không coi backend PASS là nghiệm thu chip.

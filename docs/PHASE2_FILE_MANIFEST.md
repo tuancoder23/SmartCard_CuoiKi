@@ -1,0 +1,103 @@
+# File bàn giao Giai đoạn 2
+
+## File mới
+
+- `.env.example`
+- `backend/pom.xml`
+- `backend/src/main/java/vn/edu/smartcard/backend/BackendApplication.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/audit/AuditLog.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/audit/AuditService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/Actor.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/AdminUser.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/AuthChallenge.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/AuthController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/AuthService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/AuthSession.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/CardLoginController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/CardLoginService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/TransactionAuthorizer.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/auth/TransactionController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/borrowing/BorrowController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/borrowing/BorrowRecord.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/borrowing/BorrowRequest.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/borrowing/BorrowService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/borrowing/EligibilityService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/borrowing/WorkflowViews.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/card/CardController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/card/CardSequenceService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/card/CardService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/card/CardSignatures.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/card/IssuanceSession.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/card/SmartCard.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/common/ApiErrors.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/common/BaseRow.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/common/DomainError.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/common/JpaStore.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/common/PageView.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/config/AppConfig.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/config/MaintenanceSchedule.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/config/OpenApiConfig.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/config/Policies.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/config/WorkflowMaintenance.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/dashboard/DashboardController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/dashboard/DashboardService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/equipment/Equipment.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/equipment/EquipmentCategory.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/equipment/EquipmentController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/equipment/EquipmentService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/returning/ReturnController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/returning/ReturnRequest.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/returning/ReturnService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/security/SecurityConfig.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/security/TokenFilter.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/student/Student.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/student/StudentController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/student/StudentService.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/violation/CompensationCalculator.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/violation/Violation.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/violation/ViolationController.java`
+- `backend/src/main/java/vn/edu/smartcard/backend/violation/ViolationService.java`
+- `backend/src/main/resources/application-dev.yml`
+- `backend/src/main/resources/application.yml`
+- `backend/src/main/resources/db/migration/V1__phase2_schema.sql`
+- `backend/src/main/resources/db/migration/V2__issuance_snapshots.sql`
+- `backend/src/test/java/vn/edu/smartcard/backend/ApiContractTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/AuthenticationSecurityTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/BorrowReturnRulesTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/ConcurrencyTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/IntegrationSupport.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/IssuanceAndDatabaseTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/MySqlContextTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/ProtocolUnitTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/SmartCardEndToEndTest.java`
+- `backend/src/test/java/vn/edu/smartcard/backend/TransactionSecurityTest.java`
+- `database/create_database.sql`
+- `database/dev_sample.sql`
+- `database/grants.sql`
+- `database/verify_database.sql`
+- `docs/AUTHENTICATION_FLOW.md`
+- `docs/BORROW_RETURN_FLOW.md`
+- `docs/CARD_ISSUANCE_FLOW.md`
+- `docs/DATABASE_DESIGN.md`
+- `docs/DATABASE_ERD.md`
+- `docs/DATABASE_SETUP_GUIDE.md`
+- `docs/OPENAPI_PHASE2.json`
+- `docs/PHASE2_ARCHITECTURE.md`
+- `docs/PHASE2_FILE_MANIFEST.md`
+- `docs/PHASE2_RESULTS_GENERATED.md`
+- `docs/PHASE2_SECURITY_DESIGN.md`
+- `docs/PHASE2_TEST_REPORT.md`
+- `docs/PHASE3_INTERFACES.md`
+- `docs/REST_API_SPECIFICATION.md`
+- `docs/TRANSACTION_AUTHORIZATION.md`
+- `scripts/LoadProjectEnv.ps1`
+- `scripts/StartBackend.ps1`
+- `scripts/TestBackend.ps1`
+- `scripts/WritePhase2Report.py`
+
+## File có sẵn đã sửa
+
+- `.gitignore`
+- `README.md`
+
+POM/root Applet/Host source và BuildCap/RTK không thay đổi. `.tools`, target, credential và `.env` không thuộc bàn giao Git.
