@@ -13,6 +13,7 @@ import java.util.*;
 import org.slf4j.MDC;
 @Component
 public class TokenFilter extends OncePerRequestFilter {
+    @Override protected boolean shouldNotFilter(HttpServletRequest request){return request.getRequestURI().startsWith(request.getContextPath()+"/api/v1/agent/");}
     private final AuthService auth;public TokenFilter(AuthService auth){this.auth=auth;}
     @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain)throws ServletException,IOException {
         String requestId=UUID.randomUUID().toString();MDC.put("requestId",requestId);response.setHeader("X-Request-ID",requestId);

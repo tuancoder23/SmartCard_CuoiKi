@@ -1,5 +1,7 @@
 # Interface cho Giai đoạn 3
 
+> Cập nhật triển khai: React Admin và Agent polling đã được bổ sung trong Giai đoạn3. Mọi hướng dẫn “PIN tạm” bên dưới được hiểu theo chính sách mới: mặc định `123456`, bắt buộc đổi trong Applet, không sinh PIN khởi tạo ngẫu nhiên. Hợp đồng tích hợp mới: [CARD_AGENT_API_SPECIFICATION](CARD_AGENT_API_SPECIFICATION.md); interface JavaFX được chuyển sang [PHASE4_INTERFACES](PHASE4_INTERFACES.md).
+
 ## React Admin
 
 Dùng OpenAPI và Bearer token, không chứa issuer private key trong bundle browser. Các màn hình: Admin login, Student/profile/photo, issuance sessions và card status, equipment/categories, pending borrow/return, handover/inspection, violations/settlement, dashboard/audit/settings.

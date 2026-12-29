@@ -6,6 +6,7 @@ import javacard.security.*;
 public final class EquipmentCard extends Applet {
     private static final byte UNISSUED=0, ISSUING=1, ACTIVE=2, LOCKED=3;
     private static final byte[] SIGN_DOMAIN={0x45,0x51,1};
+    private static final byte[] DEFAULT_PIN={'1','2','3','4','5','6'};
     private final OwnerPIN pin0=new OwnerPIN((byte)3,(byte)6), pin1=new OwnerPIN((byte)3,(byte)6);
     private final CryptoManager crypto=new CryptoManager();
     private final AdminAuthentication admin;
@@ -84,6 +85,7 @@ public final class EquipmentCard extends Applet {
                 case 0x01:
                     needAdmin(authorized);needState(UNISSUED);if(n!=24)ISOException.throwIt((short)0x6700);
                     ProfileCodec.cardId(input,(short)0,(short)18);ProfileCodec.pin(input,(short)18,(short)6);
+                    if(!CryptoManager.equal(input,(short)18,DEFAULT_PIN,(short)0,(short)6))ISOException.throwIt((short)0x6A80);
                     crypto.initialize(input,(short)18);pin0.update(input,(short)18,(byte)6);identity.genKeyPair();
                     Util.arrayCopyNonAtomic(input,(short)0,cardId,(short)0,(short)18);
                     JCSystem.beginTransaction();pinSlot=0;mustChangePin=true;state=ISSUING;JCSystem.commitTransaction();flags[0]=1;break;
@@ -159,7 +161,8 @@ public final class EquipmentCard extends Applet {
     private void changePin(short n) {
         needState(ACTIVE);needKeys();if(!pin().isValidated())ISOException.throwIt((short)0x6982);
         ProfileCodec.pin(input,(short)0,n);
-        if(CryptoManager.equal(input,(short)0,verifiedPin,(short)0,(short)6))ISOException.throwIt((short)0x6A80);
+        if(CryptoManager.equal(input,(short)0,verifiedPin,(short)0,(short)6)
+                || CryptoManager.equal(input,(short)0,DEFAULT_PIN,(short)0,(short)6))ISOException.throwIt((short)0x6A80);
         byte next=crypto.preparePinChange(pinSlot,input,(short)0);
         // OwnerPIN.update participates in transactions, but staging into an inactive instance
         // keeps the final atomic operation tiny. Its retry counter is never used until commit.

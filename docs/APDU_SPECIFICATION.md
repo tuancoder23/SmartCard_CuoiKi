@@ -1,5 +1,7 @@
 # Hợp đồng APDU v1
 
+> Chính sách PIN Giai đoạn3: INIT_CARD vẫn nhận CardID18 + PIN6 nhưng PIN6 bắt buộc ASCII `123456`; PIN khác bị từ chối6A80. CHANGE_PIN không được về `123456`, kể cả sau đổi lần đầu. Binary INS/độ dài giữ nguyên. Xem PIN_POLICY_UPDATE.md; không cập nhật tự động thẻ cũ.
+
 ## Quy ước chung
 
 Applet AID `F045515549500101`; package AID `F0455155495001`; class `vn.edu.smartcard.EquipmentCard`. SELECT theo ISO7816: `00 A4 04 00 08 F0 45 51 55 49 50 01 01 00`.

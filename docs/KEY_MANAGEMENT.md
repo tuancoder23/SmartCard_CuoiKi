@@ -1,5 +1,11 @@
 # Quản lý khóa
 
+## Chính sách PIN mới — ưu tiên áp dụng
+
+Thẻ phát hành/cấp lại dùng mặc định `123456`, `mustChangePin=true`; Applet từ chối INIT với PIN khác. PIN mới sáu chữ số ASCII phải khác PIN hiện tại và khác `123456`; đổi thành công xóa phiên, bắt buộc VERIFY lại. Mỗi thẻ vẫn có Card Secret, salt, MK và RSA riêng. Cơ chế dẫn xuất dưới đây đã được đối chiếu trực tiếp với KeyDerivation.java/CryptoManager.java và **không thay đổi** khi áp dụng chính sách mới. Không dùng PIN làm AES key trực tiếp.
+
+PIN mặc định công khai tạo nguy cơ người giữ thẻ đổi PIN trước sinh viên; không tương đương PIN tạm ngẫu nhiên. Xem [chính sách/rủi ro/quy trình](PIN_POLICY_UPDATE.md). Không tự đổi PIN hoặc ghi đè thẻ đã phát hành trước đây.
+
 ## Phân cấp
 
 ```mermaid

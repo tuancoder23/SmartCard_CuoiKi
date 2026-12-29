@@ -20,8 +20,18 @@ public final class CardClient implements AutoCloseable {
     public static CardClient pcsc(int terminalIndex) throws Exception {
         java.util.List<CardTerminal> terminals=TerminalFactory.getDefault().terminals().list();
         if(terminalIndex<0 || terminalIndex>=terminals.size())throw new IllegalArgumentException("No selected reader");
-        Card card=terminals.get(terminalIndex).connect("*");
-        return new CardClient(cmd -> card.getBasicChannel().transmit(new CommandAPDU(cmd)).getBytes(), () -> card.disconnect(false));
+        return pcsc(terminals.get(terminalIndex));
+    }
+    public static CardClient pcsc(String terminalName) throws Exception {
+        for(CardTerminal terminal:TerminalFactory.getDefault().terminals().list())if(terminal.getName().equals(terminalName))return pcsc(terminal);
+        throw new IllegalArgumentException("No selected reader");
+    }
+    private static CardClient pcsc(CardTerminal terminal) throws Exception {
+        Card card=terminal.connect("*");
+        try {card.beginExclusive();} catch(CardException error) {card.disconnect(false);throw error;}
+        return new CardClient(cmd -> card.getBasicChannel().transmit(new CommandAPDU(cmd)).getBytes(), () -> {
+            try {card.endExclusive();} finally {card.disconnect(false);}
+        });
     }
     public ResponseAPDU select() throws Exception { return new ResponseAPDU(transport.exchange(new CommandAPDU(0,0xA4,4,0,AID,256).getBytes())); }
     public ResponseAPDU send(int ins,int p1,int p2,byte[] data) throws Exception {
@@ -66,6 +76,9 @@ public final class CardClient implements AutoCloseable {
         for(int i=0;i<values.length;i++) { byte[] b=values[i].getBytes(StandardCharsets.UTF_8);out.write(i+1);out.write(b.length>>>8);out.write(b.length);out.write(b); }
         return out.toByteArray();
     }
+    /** Fresh array: callers may wipe it after issuance. Never use for a changed PIN. */
+    public static byte[] defaultPin() { return new byte[]{'1','2','3','4','5','6'}; }
+    /** Random PIN helper retained for legacy host tests, never initial issuance. */
     public static byte[] temporaryPin() { SecureRandom r=new SecureRandom();byte[] b=new byte[6];for(int i=0;i<6;i++)b[i]=(byte)('0'+r.nextInt(10));return b; }
     public static void requireSuccess(ResponseAPDU r) { if(r.getSW()!=0x9000)throw new IllegalStateException(String.format("APDU failed: %04X",r.getSW())); }
     @Override public void close() throws Exception { close.close(); }

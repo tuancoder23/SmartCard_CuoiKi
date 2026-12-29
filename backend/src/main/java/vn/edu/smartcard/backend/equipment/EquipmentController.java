@@ -15,5 +15,7 @@ public class EquipmentController {
     @PutMapping("/admin/equipment/{id}") public EquipmentService.View update(@AuthenticationPrincipal Actor a,@PathVariable String id,@Valid @RequestBody EquipmentService.Input i){return service.update(a,id,i);}
     @PostMapping("/admin/equipment/{id}/status") public EquipmentService.View state(@AuthenticationPrincipal Actor a,@PathVariable String id,@Valid @RequestBody State i){return service.state(a,id,i.status());}
     @PostMapping("/admin/equipment-categories") public EquipmentService.CategoryView category(@AuthenticationPrincipal Actor a,@Valid @RequestBody EquipmentService.CategoryInput i){return service.category(a,i);}
+    @GetMapping("/admin/equipment-categories/{id}") public EquipmentService.CategoryView category(@AuthenticationPrincipal Actor a,@PathVariable String id){return service.category(a,id);}
+    @PutMapping("/admin/equipment-categories/{id}") public EquipmentService.CategoryView updateCategory(@AuthenticationPrincipal Actor a,@PathVariable String id,@Valid @RequestBody EquipmentService.CategoryInput i){return service.updateCategory(a,id,i);}
     @GetMapping({"/admin/equipment-categories","/user/equipment-categories"}) public List<EquipmentService.CategoryView> categories(@AuthenticationPrincipal Actor a){return service.categories(a);}
 }

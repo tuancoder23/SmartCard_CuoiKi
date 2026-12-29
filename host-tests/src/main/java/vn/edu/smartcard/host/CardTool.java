@@ -30,7 +30,7 @@ public final class CardTool {
         CardClient.requireSuccess(client.select());
         javax.smartcardio.ResponseAPDU status=client.send(0x10,new byte[0]);CardClient.requireSuccess(status);
         if(status.getData()[0]!=0)throw new IllegalStateException("Only a disposable UNISSUED card is accepted; no reset or overwrite is performed");
-        byte[] temporary=CardClient.temporaryPin(),pin=CardClient.temporaryPin();
+        byte[] temporary=CardClient.defaultPin(),pin=CardClient.temporaryPin();
         while(Arrays.equals(temporary,pin))pin=CardClient.temporaryPin();
         try {
             byte[] id=cardId.getBytes(java.nio.charset.StandardCharsets.US_ASCII);

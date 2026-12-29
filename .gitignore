@@ -13,3 +13,9 @@ target/
 !.env.example
 *.log
 *.pid
+node_modules/
+dist/
+admin-web/test-results/
+admin-web/playwright-report/
+admin-web/reports/
+*.receipt

@@ -1,5 +1,11 @@
 # Thiết kế bảo mật và giới hạn
 
+## Bổ sung chính sách PIN Giai đoạn 3
+
+Mọi thẻ mới/cấp lại dùng `123456`, đúng sáu byte ASCII; INIT không cho Admin chọn PIN khác. OwnerPIN giữ ba lần sai, mustChangePin được thực thi trong Applet trên mọi lệnh đọc cá nhân/ảnh/ký đăng nhập/giao dịch. PIN mới khác hiện tại và khác mặc định; CHANGE_PIN xóa xác thực/khóa RAM, yêu cầu VERIFY lại. Không có reset/bypass PIN. Thẻ cũ không bị tự đổi PIN hoặc ghi lại dữ liệu.
+
+Public default PIN là rủi ro trước kích hoạt: người cầm thẻ có thể đổi PIN trước sinh viên. Đây là lựa chọn cho đồ án, **không được xem tương đương PIN tạm ngẫu nhiên**. Cần bàn giao trực tiếp, xác minh người nhận và đổi PIN ngay. Cơ chế KDF/wrapping, Card Secret/salt/MK riêng, issuer authentication và Challenge–Response giữ nguyên. Xem [PIN_POLICY_UPDATE](PIN_POLICY_UPDATE.md) và [thiết kế Giai đoạn 3](PHASE3_SECURITY_DESIGN.md).
+
 ## Cơ chế đã triển khai
 
 | Mục tiêu | Cơ chế |

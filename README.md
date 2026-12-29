@@ -1,6 +1,25 @@
-# Smart Card quản lý mượn/trả thiết bị — Giai đoạn 1 và 2
+# Smart Card quản lý mượn/trả thiết bị — Giai đoạn 1, 2 và 3
 
-Applet Java Card Classic, công cụ host `javax.smartcardio`, kiểm thử jCardSim và backend Spring Boot/MySQL. Các hướng dẫn Giai đoạn 1 bên dưới được giữ nguyên; hướng dẫn Backend Giai đoạn 2 ở cuối trang. Chưa triển khai JavaFX hoặc React.
+Applet Java Card Classic, công cụ host `javax.smartcardio`, backend Spring Boot/MySQL, React Admin và Java Card Agent. Hướng dẫn Giai đoạn 1–2 bên dưới được giữ lại; Giai đoạn 3 xem [hướng dẫn Admin](docs/ADMIN_WEB_USER_GUIDE.md), [Card Agent](docs/CARD_AGENT_SETUP_GUIDE.md), [kiến trúc](docs/PHASE3_ARCHITECTURE.md) và [kết quả kiểm thử](docs/PHASE3_TEST_REPORT.md). Chưa triển khai ứng dụng sinh viên JavaFX Giai đoạn 4.
+
+**Chính sách PIN mới có ưu tiên cao nhất:** mọi thẻ phát hành/cấp lại dùng PIN mặc định `123456`, bắt buộc đổi PIN trong Applet trước đọc dữ liệu/ký nghiệp vụ. PIN mới đúng sáu chữ số ASCII, khác PIN hiện tại và khác mặc định; phải xác thực lại sau đổi. Không reset PIN, không tự thay đổi thẻ đã phát hành. [Chi tiết và rủi ro PIN công khai](docs/PIN_POLICY_UPDATE.md); hướng dẫn PIN tạm ngẫu nhiên ở tài liệu cũ đã được thay thế bởi chính sách này. Cơ chế mật mã, Card Secret riêng và atomic key rewrapping được giữ nguyên.
+
+## Chạy Giai đoạn 3
+
+```powershell
+Set-Location E:\SmartCard_CuoiKi
+# Cần cấu hình DB_USERNAME/DB_PASSWORD theo hướng dẫn Backend, MySQL8 port8081.
+powershell -ExecutionPolicy Bypass -File .\scripts\StartAdminSystem.ps1 -Build
+# Website http://127.0.0.1:3000. Agent chạy riêng terminal để nhập kín keystore/PIN:
+powershell -ExecutionPolicy Bypass -File .\scripts\StartCardAgent.ps1 -Build -IssuerKeystore 'C:\duong-dan-rieng\issuer.p12' -IssuerAlias 'alias-hien-co'
+# Kiểm thử:
+powershell -ExecutionPolicy Bypass -File .\scripts\TestAdminWeb.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\TestCardAgent.ps1
+# Dừng đúng Backend/Website do StartAdminSystem tạo:
+powershell -ExecutionPolicy Bypass -File .\scripts\StopAdminSystem.ps1
+```
+
+Issuer keystore/alias trong ví dụ là placeholder, phải thay bằng issuer đã provision trên Applet. Không có tài khoản hoặc mật khẩu Admin mặc định; dùng bootstrap Giai đoạn2 khi chưa có Admin. Agent dùng pairing token riêng, không mở HTTP port8765 và không nhận Admin password/token. Browser E2E test thật chạy trên schema `_test`, hướng dẫn riêng trong tài liệu Admin; không đánh dấu phần cứng PASS khi chỉ chạy jCardSim.
 
 ## Chạy kiểm thử
 

@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-28T14:33:50.100Z",
+  "groups": {
+    "applet": {
+      "total": 75,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "name": "vn.edu.smartcard.CryptoTest",
+          "total": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.DefaultPinPolicyTest",
+          "total": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.FirstSliceTest",
+          "total": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.HostToolTest",
+          "total": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.IssuanceTest",
+          "total": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.PersistenceTest",
+          "total": 14,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.PinManagementTest",
+          "total": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.ProfilePhotoTest",
+          "total": 15,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.SecurityTest",
+          "total": 14,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "backend": {
+      "total": 71,
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "name": "vn.edu.smartcard.backend.ApiContractTest",
+          "total": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.AuthenticationSecurityTest",
+          "total": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.BorrowReturnRulesTest",
+          "total": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.CardAgentSecurityTest",
+          "total": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.ConcurrencyTest",
+          "total": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.IssuanceAndDatabaseTest",
+          "total": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.MySqlContextTest",
+          "total": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.Phase3ReadModelsTest",
+          "total": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.ProtocolUnitTest",
+          "total": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.SmartCardEndToEndTest",
+          "total": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "vn.edu.smartcard.backend.TransactionSecurityTest",
+          "total": 10,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "agent": {
+      "total": 18,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "name": "vn.edu.smartcard.agent.CardWorkerTest",
+          "total": 18,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "frontend": {
+      "total": 29,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "operations": 86,
+  "artifacts": {
+    "target/cap/vn/edu/smartcard/javacard/smartcard.cap": "2aee4c84f48b71203033a8f119a7ff14c7f346f0dd13918fc11a442b895c3ac2",
+    "backend/target/equipment-backend-0.2.0-SNAPSHOT.jar": "f2fa5c8236ad0097989cf9277b2c68d6e3d3c24af50e5305fdec9df61e973b7d",
+    "card-agent/target/card-agent-0.3.0-SNAPSHOT.jar": "c20e2e555d6b35ca7cf0ee91fbbd4ba332453895b673871597e1362a881162ed",
+    "admin-web/package-lock.json": "08ec3363864af233b97383484004869b8c098f214e52a9f7002a820a6c24a163"
+  },
+  "total": 194,
+  "failed": 0,
+  "skipped": 0,
+  "systemCheck": {
+    "stopOwnedProcesses": "PASS",
+    "start": "PASS",
+    "websiteHealth": "PASS",
+    "mysqlPreserved": "PASS",
+    "backendAuthentication": "PASS",
+    "startedAt": "2026-12-28T14:31:36.6317287Z",
+    "completedAt": "2026-12-28T14:31:49.1528548Z"
+  },
+  "productionDatabase": {
+    "observedDate": "2026-12-28",
+    "method": "Read-only JDBC query after the StartAdminSystem smoke test",
+    "schema": "smartcard_equipment_management",
+    "version": "8.0.13",
+    "port": 8081,
+    "migrations": 3,
+    "tablesIncludingFlyway": 19,
+    "administratorsAtObservation": 0,
+    "bootstrapRequiredAtObservation": true,
+    "note": "Historical handover observation, not a live health endpoint. Bootstrap does not create a default password. Recheck after creating an Admin."
+  },
+  "hardware": {
+    "javacosRuntime": "NOT_RUN",
+    "physicalCard": "NOT_RUN"
+  },
+  "scope": "development integration; not physical hardware acceptance"
+}

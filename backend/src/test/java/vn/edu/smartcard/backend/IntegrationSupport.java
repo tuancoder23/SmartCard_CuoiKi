@@ -69,7 +69,7 @@ abstract class IntegrationSupport {
         BufferedImage image=new BufferedImage(128,128,BufferedImage.TYPE_INT_RGB);Random random=new Random(7);for(int y=0;y<128;y++)for(int x=0;x<128;x++)image.setRGB(x,y,random.nextInt());ByteArrayOutputStream out=new ByteArrayOutputStream();ImageIO.write(image,"png",out);return out.toByteArray();
     }
     class TestCard {
-        final String studentId,cardId,label,issuanceId;final KeyPair issuer=CardClient.issuerKey();final Simulator sim=new Simulator(new SimulatorRuntime());final CardClient client=new CardClient(sim::transmitCommand);final byte[] temporary=CardClient.temporaryPin(),pin=CardClient.temporaryPin();String token;
+        final String studentId,cardId,label,issuanceId;final KeyPair issuer=CardClient.issuerKey();final Simulator sim=new Simulator(new SimulatorRuntime());final CardClient client=new CardClient(sim::transmitCommand);final byte[] temporary=CardClient.defaultPin(),pin=CardClient.temporaryPin();String token;
         TestCard()throws Exception {this(IntegrationSupport.this.student());}
         TestCard(String existingStudent)throws Exception {
             studentId=existingStudent;JsonNode issue=post("/admin/cards/issuances",adminToken,Map.of("studentId",studentId),200);issuanceId=issue.get("id").asText();cardId=issue.at("/card/id").asText();label=issue.at("/card/cardId").asText();

@@ -1,0 +1,12 @@
+{
+  "observedDate": "2026-12-28",
+  "method": "Read-only JDBC query after the StartAdminSystem smoke test",
+  "schema": "smartcard_equipment_management",
+  "version": "8.0.13",
+  "port": 8081,
+  "migrations": 3,
+  "tablesIncludingFlyway": 19,
+  "administratorsAtObservation": 0,
+  "bootstrapRequiredAtObservation": true,
+  "note": "Historical handover observation, not a live health endpoint. Bootstrap does not create a default password. Recheck after creating an Admin."
+}
