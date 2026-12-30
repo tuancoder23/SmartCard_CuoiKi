@@ -163,6 +163,12 @@ export interface BorrowDetail {
   unpaidViolations: Page<Violation>;
 }
 export interface Audit {
+  studentId: string | null;
+  equipmentId: string | null;
+  businessRequestId: string | null;
+  beforeState: string | null;
+  afterState: string | null;
+  note: string | null;
   id: string;
   actorType: string;
   actorId: string;
@@ -243,8 +249,12 @@ export interface Proof {
   targetId: string;
   expiresAt: string;
 }
+export interface HandoverConfirmation {
+  physicallyChecked: boolean;
+  note: string;
+}
 export interface ReturnConfirmation {
-  challengeId: string | null;
+  physicallyChecked: boolean;
   condition: string;
   repairFee: number | null;
   note: string;

@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.16</version><relativePath/></parent>
   <groupId>vn.edu.smartcard</groupId><artifactId>equipment-backend</artifactId><version>0.2.0-SNAPSHOT</version>
-  <properties><java.version>21</java.version></properties>
+  <properties><java.version>21</java.version><launcher.build.directory>${project.basedir}/target/launcher</launcher.build.directory></properties>
   <dependencies>
     <dependency><groupId>net.java.dev.jna</groupId><artifactId>jna-platform</artifactId><version>5.17.0</version><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
@@ -22,5 +22,5 @@
     <plugin><groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version><executions><execution><id>phase1-integration-test-sources</id><phase>generate-test-sources</phase><goals><goal>add-test-source</goal></goals><configuration><sources><source>${project.basedir}/../smartcard-applet/src/main/java</source><source>${project.basedir}/../host-tests/src/main/java</source><source>${project.basedir}/../card-agent/src/main/java</source></sources></configuration></execution></executions></plugin>
     <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><configuration><redirectTestOutputToFile>true</redirectTestOutputToFile><systemPropertyVariables><com.licel.jcardsim.randomdata.secure>1</com.licel.jcardsim.randomdata.secure></systemPropertyVariables></configuration></plugin>
   </plugins></build>
-  <profiles><profile><id>launcher</id><build><directory>${project.basedir}/target/launcher</directory></build></profile></profiles>
+  <profiles><profile><id>launcher</id><build><directory>${launcher.build.directory}</directory></build></profile></profiles>
 </project>

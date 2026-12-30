@@ -1,10 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { it, expect, vi } from "vitest";
 import { App as AntApp } from "antd";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { BorrowRequests, Violations } from "../src/pages/Workflows";
+import { AuditLogs, BorrowRequests, Violations } from "../src/pages/Workflows";
 import EquipmentEditor from "../src/features/EquipmentEditor";
 import type { BorrowRow, ViolationRow } from "../src/api/types";
 const student = {
@@ -48,6 +48,14 @@ const row: BorrowRow = {
     rejectionReason: null,
   },
 };
+it("shows physical inspection audit context and notes when the row is expanded", async () => {
+  listMock([{id:"audit",actorType:"ADMIN",actorId:"admin",action:"EQUIPMENT_HANDED_OVER",entityType:"BorrowRecord",entityId:"borrow",result:"SUCCESS",requestId:"http-trace",createdAt:"2026-12-30T04:00:00Z",studentId:"student-audit",equipmentId:"device-audit",businessRequestId:"request-audit",beforeState:"request=APPROVED;equipment=RESERVED",afterState:"request=FULFILLED;equipment=BORROWED",note:"Admin đã kiểm tra thiết bị và danh tính"}]);
+  render(wrap(<AuditLogs/>));
+  const auditRow=(await screen.findByText("EQUIPMENT_HANDED_OVER")).closest("tr");
+  expect(auditRow).not.toBeNull();await userEvent.click(within(auditRow!).getByRole("button"));
+  expect(await screen.findByText("Admin đã kiểm tra thiết bị và danh tính")).toBeInTheDocument();
+  expect(screen.getByText("request-audit")).toBeInTheDocument();expect(screen.getByText("device-audit")).toBeInTheDocument();expect(screen.getByText("request=APPROVED;equipment=RESERVED")).toBeInTheDocument();
+});
 const wrap = (child: React.ReactNode) => (
   <AntApp>
     <QueryClientProvider

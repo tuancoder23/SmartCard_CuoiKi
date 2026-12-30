@@ -1,5 +1,4 @@
 import {
-  Alert,
   App,
   Button,
   Card,
@@ -47,13 +46,7 @@ export default function Cards() {
         </div>
         <Button onClick={() => setRecover(true)}>Mở lại phiên phát hành</Button>
       </div>
-      <Alert
-        type="info"
-        showIcon
-        title="Trạng thái Backend, khóa chip và khóa PIN là ba trạng thái riêng"
-        description="Danh sách lấy trạng thái Backend. Dùng Card Agent đọc chip trực tiếp để biết khóa vật lý, số lần thử PIN và yêu cầu đổi PIN. Admin không được đọc hoặc reset PIN."
-        style={{ marginBottom: 20 }}
-      />
+
       <Card>
         <ListToolbar
           search={q.filters.search}

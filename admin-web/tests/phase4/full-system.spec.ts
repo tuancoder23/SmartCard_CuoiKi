@@ -46,9 +46,7 @@ test("Real Admin browser + JavaFX FXML → Backend/MySQL → Agent/shared Applet
       await input('reasonField','Học thực hành qua giao diện JavaFX thật');const day=new Date();day.setDate(day.getDate()+2);await input('returnDate',day.toISOString().slice(0,10));await click('submitBorrowButton');await sign();await selected('navRequests');
       const row=(await ui({operation:'state'})).rows.find((r:any)=>r.cells.includes(equipmentName));expect(row.cells.join(' ')).toContain('Chờ duyệt');return {id:row.id};
     }
-    if(body.operation==='handover-proof'){await selected('navRequests');await click('primaryAction');await sign();return {};}
     if(body.operation==='return'){await selected('navBorrows');await click('primaryAction');await sign();return {};}
-    if(body.operation==='return-proof'){await selected('navReturns');await click('primaryAction');await sign();return {};}
     throw new Error('Unsupported UI test operation');
   };
   const pageErrors: string[] = [];
@@ -190,20 +188,11 @@ test("Real Admin browser + JavaFX FXML → Backend/MySQL → Agent/shared Applet
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(row.getByText("Đã duyệt / chờ bàn giao")).toBeVisible();
   await row.getByRole("button", { name: "Bàn giao", exact: true }).click();
-  await expect(
-    page.getByText("Đang chờ bằng chứng xác thực mới từ sinh viên"),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Xác nhận đã kiểm tra thực tế" }),
-  ).toBeDisabled();
-  await harness({ operation: "handover-proof", requestId: borrow.id });
-  await page
-    .getByLabel("Bằng chứng giao dịch còn hạn", { exact: true })
-    .click();
-  await page.locator(".ant-select-item-option").last().click();
-  await page
-    .getByRole("button", { name: "Xác nhận đã kiểm tra thực tế" })
-    .click();
+  await expect(page.getByRole("button",{name:"Xác nhận đã kiểm tra thực tế"})).toBeDisabled();
+  await expect(page.getByLabel("Bằng chứng giao dịch còn hạn",{exact:true})).toHaveCount(0);
+  await page.getByLabel("Ghi chú kiểm tra tình trạng thiết bị").fill("Admin kiểm tra danh tính và thiết bị trước bàn giao");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button",{name:"Xác nhận đã kiểm tra thực tế"}).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const records = await adminGet(
     `/views/borrow-records?equipmentId=${equipment.id}`,
@@ -216,11 +205,6 @@ test("Real Admin browser + JavaFX FXML → Backend/MySQL → Agent/shared Applet
   await page.getByLabel("Tìm kiếm", { exact: true }).press("Enter");
   row = page.getByRole("row").filter({ hasText: equipmentName });
   await row.getByRole("button", { name: "Kiểm tra và xác nhận trả" }).click();
-  await harness({ operation: "return-proof", borrowId: record.id });
-  await page
-    .getByLabel("Bằng chứng giao dịch còn hạn", { exact: true })
-    .click();
-  await page.locator(".ant-select-item-option").last().click();
   await page
     .getByLabel("Tình trạng thực tế khi tiếp nhận", { exact: true })
     .click();
@@ -228,6 +212,8 @@ test("Real Admin browser + JavaFX FXML → Backend/MySQL → Agent/shared Applet
   await page
     .getByLabel("Chi phí sửa chữa đã xác nhận (VND)", { exact: true })
     .fill("50000");
+  await page.getByLabel("Ghi chú kiểm tra tình trạng thiết bị").fill("Admin kiểm tra hư hỏng và nhận lại thiết bị");
+  await page.getByRole("checkbox").check();
   await page
     .getByRole("button", { name: "Xác nhận đã kiểm tra thực tế" })
     .click();

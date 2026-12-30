@@ -1,5 +1,4 @@
 import {
-  Alert,
   Descriptions,
   Drawer,
   Space,
@@ -97,32 +96,7 @@ export default function BorrowDetail({
               },
             ]}
           />
-          <Alert
-            type={d.eligibility.eligible ? "success" : "warning"}
-            showIcon
-            title={
-              d.eligibility.eligible
-                ? "Đáp ứng điều kiện hiện tại"
-                : "Chưa đáp ứng điều kiện hiện tại"
-            }
-            description={
-              <Space orientation="vertical">
-                <Typography.Text>
-                  Đang mượn {d.eligibility.currentlyBorrowed} · giữ chỗ khác{" "}
-                  {d.eligibility.reserved} · giới hạn {d.eligibility.maximum}
-                </Typography.Text>
-                {d.eligibility.reasons.map((reason) => (
-                  <Typography.Text key={reason}>
-                    {reasons[reason] ?? "Cần kiểm tra lại điều kiện nghiệp vụ."}
-                  </Typography.Text>
-                ))}
-                <Typography.Text>
-                  Backend vẫn kiểm tra lại toàn bộ điều kiện và proof mới lúc
-                  bàn giao.
-                </Typography.Text>
-              </Space>
-            }
-          />
+          <Space orientation="vertical"><Typography.Text strong>{d.eligibility.eligible ? "Đáp ứng điều kiện hiện tại" : "Chưa đáp ứng điều kiện hiện tại"}</Typography.Text><Typography.Text>Đang mượn {d.eligibility.currentlyBorrowed} · giữ chỗ khác {d.eligibility.reserved} · giới hạn {d.eligibility.maximum}</Typography.Text>{d.eligibility.reasons.map((reason) => <Typography.Text key={reason}>{reasons[reason] ?? "Cần kiểm tra lại điều kiện nghiệp vụ."}</Typography.Text>)}</Space>
           <Typography.Title level={5}>
             Bồi thường chưa thanh toán ({d.unpaidViolations.total})
           </Typography.Title>

@@ -6,8 +6,8 @@ class Phase3ReadModelsTest extends IntegrationSupport {
     @Test void targetProofIsNotHiddenByHundredNewerProofsForOtherTargets()throws Exception{
         TestCard card=card();String eq=equipment();String request=borrowRequest(card,eq,clock.instant().plusSeconds(86400)).get("id").asText();
         post("/admin/borrow-requests/"+request+"/approve",adminToken,null,200);
-        var proof=card.proof(challenge(card,"BORROW_HANDOVER",null,request,null));
-        post("/user/transactions/"+proof.challengeId()+"/authorize",card.token,proof,200);
+        var proof=archivedProof(card,"BORROW_HANDOVER",eq,request);
+
         // Read-model volume fixture only. The proof of the target uses the real Applet.
         for(int i=0;i<101;i++)jdbc.update("INSERT INTO auth_challenges(id,row_version,created_at,updated_at,card_id,session_id,challenge,purpose,transaction_context,payload_hash,status,expires_at) SELECT ?,0,TIMESTAMPADD(SECOND,1,created_at),updated_at,card_id,session_id,challenge,purpose,JSON_SET(transaction_context,'$.targetId',?),payload_hash,status,expires_at FROM auth_challenges WHERE id=?",UUID.randomUUID().toString(),UUID.randomUUID().toString(),proof.challengeId());
         var listed=get("/admin/transaction-proofs?purpose=BORROW_HANDOVER&targetId="+request,adminToken,200);
@@ -16,7 +16,7 @@ class Phase3ReadModelsTest extends IntegrationSupport {
     @Test void borrowDetailsAndReturnEstimatesUseCurrentBackendPoliciesAndHistoryFiltersOverdue()throws Exception{
         TestCard card=card();String eq=equipment();var due=clock.instant().plusSeconds(86400);var request=borrowRequest(card,eq,due);String id=request.get("id").asText();
         var detail=get("/admin/views/borrow-requests/"+id,adminToken,200);assertEquals(card.label,detail.get("card").get("cardId").asText());assertTrue(detail.get("eligibility").get("eligible").asBoolean());assertEquals(0,detail.get("unpaidViolations").get("total").asInt());
-        post("/admin/borrow-requests/"+id+"/approve",adminToken,null,200);var proof=card.proof(challenge(card,"BORROW_HANDOVER",null,id,null));post("/user/transactions/"+proof.challengeId()+"/authorize",card.token,proof,200);String borrow=post("/admin/borrow-requests/"+id+"/handover",adminToken,Map.of("challengeId",proof.challengeId()),200).get("id").asText();
+        post("/admin/borrow-requests/"+id+"/approve",adminToken,null,200);String borrow=post("/admin/borrow-requests/"+id+"/handover",adminToken,inspection(),200).get("id").asText();
         assertEquals(0,get("/admin/views/borrow-records?overdue=true&equipmentId="+eq,adminToken,200).get("total").asInt());
         var returnProof=card.proof(challenge(card,"RETURN_REQUEST",null,borrow,null));post("/user/return-requests",card.token,returnProof,200);
         clock.advance(java.time.Duration.ofHours(25));adminToken=loginAdmin();assertEquals(1,get("/admin/views/borrow-records?overdue=true&equipmentId="+eq,adminToken,200).get("total").asInt());

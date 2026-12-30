@@ -11,7 +11,7 @@ public class BorrowRecord extends BaseRow {
     public String studentId;
     @Column(length=36,nullable=false)
     public String equipmentId;
-    @Column(length=36,nullable=false)
+    @Column(length=36)
     public String handoverAuthorizationId;
     @Column(nullable=false)
     public Instant borrowedAt;

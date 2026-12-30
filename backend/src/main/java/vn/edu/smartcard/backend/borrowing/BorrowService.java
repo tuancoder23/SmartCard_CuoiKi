@@ -12,6 +12,7 @@ import java.time.*;
 import java.util.*;
 @Service @Transactional
 public class BorrowService {
+    public record Confirmation(@jakarta.validation.constraints.NotNull @jakarta.validation.constraints.AssertTrue Boolean physicallyChecked,@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=1000) String note){}
     private final JpaStore db;private final AuthService auth;private final TransactionAuthorizer authorizer;private final EligibilityService eligibility;private final Clock clock;private final Policies policies;private final AuditService audit;
     public BorrowService(JpaStore db,AuthService auth,TransactionAuthorizer authorizer,EligibilityService eligibility,Clock clock,Policies policies,AuditService audit){this.db=db;this.auth=auth;this.authorizer=authorizer;this.eligibility=eligibility;this.clock=clock;this.policies=policies;this.audit=audit;}
     public WorkflowViews.RequestView request(Actor actor,CardLoginController.Proof input){
@@ -22,20 +23,19 @@ public class BorrowService {
     private BorrowRequest lockRequest(String id){
         BorrowRequest hint=db.get(BorrowRequest.class,id);SmartCard card=db.lock(SmartCard.class,hint.cardId);db.lock(Student.class,hint.studentId);return db.lock(BorrowRequest.class,id);
     }
-    private void cardActive(BorrowRequest r){SmartCard card=db.get(SmartCard.class,r.cardId);DomainError.require("ACTIVE".equals(card.status) && card.expiredAt!=null && clock.instant().isBefore(card.expiredAt),"CARD_NOT_ACTIVE");}
+    private void cardActive(BorrowRequest r){SmartCard card=db.get(SmartCard.class,r.cardId);DomainError.require(r.studentId.equals(card.studentId),"CARD_CONTEXT_MISMATCH");DomainError.require("ACTIVE".equals(card.status) && card.expiredAt!=null && clock.instant().isBefore(card.expiredAt),"CARD_NOT_ACTIVE");}
     public WorkflowViews.RequestView approve(Actor actor,String id){
         auth.admin(actor);BorrowRequest r=lockRequest(id);if(r.status.equals("APPROVED"))return WorkflowViews.request(r);DomainError.require(r.status.equals("PENDING"),"REQUEST_NOT_PENDING");cardActive(r);Equipment e=db.lock(Equipment.class,r.equipmentId);eligibility.require(r.studentId,e,r.expectedBorrowAt,r.expectedReturnAt,null);
         r.status="APPROVED";r.approvedBy=actor.principalId();r.approvedAt=clock.instant();r.reservationExpiresAt=clock.instant().plusSeconds(policies.number("reservation_minutes")*60L);e.status="RESERVED";audit.event(actor,"BORROW_APPROVED","BorrowRequest",id);return WorkflowViews.request(r);
     }
     public WorkflowViews.RequestView reject(Actor actor,String id,String reason){auth.admin(actor);BorrowRequest r=lockRequest(id);DomainError.require(r.status.equals("PENDING"),"REQUEST_NOT_PENDING");r.status="REJECTED";r.approvedBy=actor.principalId();r.rejectionReason=reason;audit.event(actor,"BORROW_REJECTED","BorrowRequest",id);return WorkflowViews.request(r);}
     public WorkflowViews.RequestView cancel(Actor actor,String id){auth.live(actor);BorrowRequest r=lockRequest(id);own(actor,r.studentId);DomainError.require(Set.of("PENDING","APPROVED").contains(r.status),"REQUEST_NOT_CANCELLABLE");if(r.status.equals("APPROVED")){Equipment e=db.lock(Equipment.class,r.equipmentId);DomainError.require(e.status.equals("RESERVED"),"EQUIPMENT_STATE_CONFLICT");e.status="AVAILABLE";}r.status="CANCELLED";audit.event(actor,"BORROW_CANCELLED","BorrowRequest",id);return WorkflowViews.request(r);}
-    public WorkflowViews.RecordView handover(Actor actor,String id,String challengeId){
-        auth.admin(actor);BorrowRequest r=lockRequest(id);
-        if(r.status.equals("FULFILLED")){BorrowRecord record=db.one(BorrowRecord.class,"where r.requestId=:id",Map.of("id",id)).orElseThrow(DomainError::missing);DomainError.require(record.handoverAuthorizationId.equals(challengeId),"HANDOVER_PROOF_MISMATCH");return WorkflowViews.record(record);}
+    public WorkflowViews.RecordView handover(Actor actor,String id,Confirmation input){
+        auth.admin(actor);AdminInspection.require(input.physicallyChecked(),input.note());BorrowRequest r=lockRequest(id);
+        DomainError.require(!r.status.equals("FULFILLED"),"HANDOVER_ALREADY_CONFIRMED");
         DomainError.require(r.status.equals("APPROVED"),"REQUEST_NOT_APPROVED");DomainError.require(r.reservationExpiresAt!=null && clock.instant().isBefore(r.reservationExpiresAt),"RESERVATION_EXPIRED");cardActive(r);
-        var claim=authorizer.administrativeClaim(challengeId,"BORROW_HANDOVER",id);DomainError.require(claim.context().studentId().equals(r.studentId) && claim.context().cardId().equals(r.cardId) && claim.context().equipmentId().equals(r.equipmentId) && claim.context().expectedReturnAt().equals(r.expectedReturnAt),"HANDOVER_CONTEXT_MISMATCH");
         Equipment e=db.lock(Equipment.class,r.equipmentId);eligibility.require(r.studentId,e,clock.instant(),r.expectedReturnAt,r.id);
-        BorrowRecord b=new BorrowRecord();b.requestId=r.id;b.studentId=r.studentId;b.equipmentId=e.id;b.handoverAuthorizationId=challengeId;b.borrowedAt=clock.instant();b.dueAt=r.expectedReturnAt;b.conditionBefore=e.physicalCondition;b.status="BORROWED";b.deliveredBy=actor.principalId();db.add(b);r.status="FULFILLED";e.status="BORROWED";authorizer.consume(claim,b.id,null);db.flush();audit.event(actor,"EQUIPMENT_HANDED_OVER","BorrowRecord",b.id);return WorkflowViews.record(b);
+        BorrowRecord b=new BorrowRecord();b.requestId=r.id;b.studentId=r.studentId;b.equipmentId=e.id;b.borrowedAt=clock.instant();b.dueAt=r.expectedReturnAt;b.conditionBefore=e.physicalCondition;b.status="BORROWED";b.deliveredBy=actor.principalId();db.add(b);r.status="FULFILLED";e.status="BORROWED";db.flush();audit.inspection(actor,"EQUIPMENT_HANDED_OVER","BorrowRecord",b.id,r.studentId,e.id,r.id,"request=APPROVED;equipment=RESERVED","request=FULFILLED;equipment=BORROWED;borrow=BORROWED",input.note(),b.borrowedAt);return WorkflowViews.record(b);
     }
     public PageView<WorkflowViews.RequestView> requests(Actor actor,int page,int size){auth.live(actor);String where=actor.admin()?"":"where r.studentId=:s";var p=actor.admin()?Map.<String,Object>of():Map.<String,Object>of("s",actor.studentId());return new PageView<>(db.list(BorrowRequest.class,where+" order by r.requestedAt desc",p,page,size).stream().map(WorkflowViews::request).toList(),page,size,db.count(BorrowRequest.class,where,p));}
     public WorkflowViews.RequestView get(Actor actor,String id){auth.live(actor);BorrowRequest r=db.get(BorrowRequest.class,id);own(actor,r.studentId);return WorkflowViews.request(r);}

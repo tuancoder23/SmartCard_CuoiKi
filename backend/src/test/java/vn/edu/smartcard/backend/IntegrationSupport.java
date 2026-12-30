@@ -25,6 +25,7 @@ import vn.edu.smartcard.EquipmentCard;
 import vn.edu.smartcard.host.*;
 import vn.edu.smartcard.backend.auth.*;
 import vn.edu.smartcard.backend.card.CardService;
+import vn.edu.smartcard.backend.card.CardSignatures;
 import org.junit.jupiter.api.BeforeEach;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -98,7 +99,18 @@ abstract class IntegrationSupport {
         return post("/user/transactions/challenge",card.token,i,200);
     }
     JsonNode borrowRequest(TestCard card,String equipment,Instant due)throws Exception {return post("/user/borrow-requests",card.token,card.proof(challenge(card,"BORROW_REQUEST",equipment,null,due)),200);}
+    Map<String,Object> inspection(){return Map.of("physicallyChecked",true,"note","Physical equipment and student identity checked");}
+    /** Seed a valid legacy proof only for archive/read-model regression; no production endpoint creates these. */
+    CardLoginController.Proof archivedProof(TestCard card,String purpose,String equipment,String target)throws Exception{
+        String id=UUID.randomUUID().toString();byte[] nonce=new byte[32];new SecureRandom().nextBytes(nonce);
+        var context=new TransactionAuthorizer.Context(id,purpose,card.studentId,card.cardId,actor(card.token).sessionId(),equipment,target,"Legacy archive",clock.instant(),clock.instant().plusSeconds(86400));
+        String document=json.writeValueAsString(context);byte[] data=CardSignatures.transactionData(id,(byte)(purpose.startsWith("BORROW")?1:2),equipment,nonce);
+        var proof=card.proof(json.valueToTree(Map.of("challengeId",id,"apduData",Base64.getEncoder().encodeToString(data))));
+        jdbc.update("INSERT INTO auth_challenges(id,row_version,created_at,updated_at,card_id,session_id,challenge,purpose,transaction_context,payload_hash,status,expires_at,signature) VALUES (?,0,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6),?,?,?,?,?,?,'VERIFIED',?,?)",id,card.cardId,context.sessionId(),nonce,purpose,document,AuthService.hash(document.getBytes(StandardCharsets.UTF_8)),java.sql.Timestamp.from(clock.instant().plusSeconds(120)),Base64.getDecoder().decode(proof.signature()));
+        return proof;
+    }
+    Map<String,Object> returned(String condition){return Map.of("physicallyChecked",true,"condition",condition,"note","Physical return and equipment condition checked");}
     JsonNode handover(TestCard c,String equipment,Instant due)throws Exception {
-        String request=borrowRequest(c,equipment,due).get("id").asText();post("/admin/borrow-requests/"+request+"/approve",adminToken,null,200);var ch=challenge(c,"BORROW_HANDOVER",null,request,null);var proof=c.proof(ch);post("/user/transactions/"+proof.challengeId()+"/authorize",c.token,proof,200);return post("/admin/borrow-requests/"+request+"/handover",adminToken,Map.of("challengeId",proof.challengeId()),200);
+        String request=borrowRequest(c,equipment,due).get("id").asText();post("/admin/borrow-requests/"+request+"/approve",adminToken,null,200);return post("/admin/borrow-requests/"+request+"/handover",adminToken,inspection(),200);
     }
 }

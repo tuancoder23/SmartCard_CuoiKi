@@ -28,8 +28,8 @@ class StudentReadModelsTest extends IntegrationSupport {
     }
     @Test void handoverProofMetadataIsScopedToOwnerSessionAndExpires()throws Exception{
         var own=card();var other=card();String eq=equipment(),id=borrowRequest(own,eq,clock.instant().plusSeconds(86400)).get("id").asText();
-        post("/admin/borrow-requests/"+id+"/approve",adminToken,null,200);var challenge=challenge(own,"BORROW_HANDOVER",null,id,null);var proof=own.proof(challenge);
-        post("/user/transactions/"+proof.challengeId()+"/authorize",own.token,proof,200);
+        post("/admin/borrow-requests/"+id+"/approve",adminToken,null,200);var proof=archivedProof(own,"BORROW_HANDOVER",eq,id);
+
         var ownRows=get("/user/views/requests",own.token,200);assertEquals(proof.challengeId(),ownRows.at("/items/0/handoverProof/id").asText());assertEquals(id,ownRows.at("/items/0/handoverProof/targetId").asText());
         assertEquals(0,get("/user/views/requests?studentId="+own.studentId,other.token,200).get("total").asInt());
         String second=own.login();assertTrue(get("/user/views/requests",second,200).at("/items/0/handoverProof").isNull(),"A new login cannot adopt an old session proof");
@@ -40,8 +40,8 @@ class StudentReadModelsTest extends IntegrationSupport {
         var requested=post("/user/return-requests",own.token,own.proof(challenge(own,"RETURN_REQUEST",null,borrow,null)),200);String returned=requested.get("id").asText();
         assertTrue(get("/user/views/borrows",own.token,200).at("/items/0/borrow/returnedAt").isNull());
         assertEquals(0,get("/user/views/returns",other.token,200).get("total").asInt());
-        clock.advance(java.time.Duration.ofHours(25));own.login();adminToken=loginAdmin();var ch=challenge(own,"RETURN_CONFIRMATION",null,borrow,null);var proof=own.proof(ch);post("/user/transactions/"+proof.challengeId()+"/authorize",own.token,proof,200);
-        post("/admin/return-requests/"+returned+"/confirm",adminToken,java.util.Map.of("challengeId",proof.challengeId(),"condition","DAMAGED","repairFee",50000,"note","Physical inspection"),200);
+        clock.advance(java.time.Duration.ofHours(25));own.login();adminToken=loginAdmin();
+        post("/admin/return-requests/"+returned+"/confirm",adminToken,java.util.Map.of("physicallyChecked",true,"condition","DAMAGED","repairFee",50000,"note","Physical inspection"),200);
         var dashboard=get("/user/workspace",own.token,200).get("dashboard");assertEquals(0,dashboard.get("borrowed").asInt());assertEquals(2,dashboard.get("unpaidViolations").asInt());assertTrue(dashboard.get("unpaidCompensation").decimalValue().compareTo(new java.math.BigDecimal("50000"))>0);
         var history=get("/user/views/history",own.token,200);assertEquals("RETURNED",history.at("/items/0/borrow/status").asText());assertFalse(history.at("/items/0/borrow/returnedAt").isNull());assertEquals(2,history.at("/items/0/violations").size());
         other.login();assertEquals(0,get("/user/views/violations?studentId="+own.studentId,other.token,200).get("total").asInt());assertEquals(2,get("/user/views/violations?status=UNPAID",own.token,200).get("total").asInt());

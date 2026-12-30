@@ -1,5 +1,7 @@
 # Luồng mượn, bàn giao, trả và vi phạm
 
+> Cập nhật 30/12/2026: sinh viên chỉ nhập PIN/ký khi gửi BORROW_REQUEST và RETURN_REQUEST. Bàn giao/nhận trả do Admin kiểm tra thực tế, ghi chú và tích checkbox; xem [quy trình đang áp dụng](ADMIN_PHYSICAL_CONFIRMATION.md). Các bước proof BORROW_HANDOVER/RETURN_CONFIRMATION dưới đây mô tả thiết kế cũ, không còn áp dụng cho giao dịch mới.
+
 ## Mượn và phê duyệt
 
 ```mermaid

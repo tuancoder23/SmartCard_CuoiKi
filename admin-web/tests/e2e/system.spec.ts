@@ -167,20 +167,11 @@ test("Admin browser → real Backend/MySQL → Agent → Applet → signed borro
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(row.getByText("Đã duyệt / chờ bàn giao")).toBeVisible();
   await row.getByRole("button", { name: "Bàn giao", exact: true }).click();
-  await expect(
-    page.getByText("Đang chờ bằng chứng xác thực mới từ sinh viên"),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Xác nhận đã kiểm tra thực tế" }),
-  ).toBeDisabled();
-  await harness({ operation: "handover-proof", requestId: borrow.id });
-  await page
-    .getByLabel("Bằng chứng giao dịch còn hạn", { exact: true })
-    .click();
-  await page.locator(".ant-select-item-option").last().click();
-  await page
-    .getByRole("button", { name: "Xác nhận đã kiểm tra thực tế" })
-    .click();
+  await expect(page.getByRole("button",{name:"Xác nhận đã kiểm tra thực tế"})).toBeDisabled();
+  await expect(page.getByLabel("Bằng chứng giao dịch còn hạn",{exact:true})).toHaveCount(0);
+  await page.getByLabel("Ghi chú kiểm tra tình trạng thiết bị").fill("Admin kiểm tra danh tính và thiết bị trước bàn giao");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button",{name:"Xác nhận đã kiểm tra thực tế"}).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const records = await adminGet(
     `/views/borrow-records?equipmentId=${equipment.id}`,
@@ -193,11 +184,6 @@ test("Admin browser → real Backend/MySQL → Agent → Applet → signed borro
   await page.getByLabel("Tìm kiếm", { exact: true }).press("Enter");
   row = page.getByRole("row").filter({ hasText: equipmentName });
   await row.getByRole("button", { name: "Kiểm tra và xác nhận trả" }).click();
-  await harness({ operation: "return-proof", borrowId: record.id });
-  await page
-    .getByLabel("Bằng chứng giao dịch còn hạn", { exact: true })
-    .click();
-  await page.locator(".ant-select-item-option").last().click();
   await page
     .getByLabel("Tình trạng thực tế khi tiếp nhận", { exact: true })
     .click();
@@ -205,6 +191,8 @@ test("Admin browser → real Backend/MySQL → Agent → Applet → signed borro
   await page
     .getByLabel("Chi phí sửa chữa đã xác nhận (VND)", { exact: true })
     .fill("50000");
+  await page.getByLabel("Ghi chú kiểm tra tình trạng thiết bị").fill("Admin kiểm tra hư hỏng và nhận lại thiết bị");
+  await page.getByRole("checkbox").check();
   await page
     .getByRole("button", { name: "Xác nhận đã kiểm tra thực tế" })
     .click();

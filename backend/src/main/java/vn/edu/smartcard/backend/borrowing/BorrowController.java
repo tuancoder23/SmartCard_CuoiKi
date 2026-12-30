@@ -7,7 +7,7 @@ import vn.edu.smartcard.backend.auth.*;
 import vn.edu.smartcard.backend.common.PageView;
 @RestController @RequestMapping("/api/v1")
 public class BorrowController {
-    public record Reason(@NotBlank @Size(max=500) String reason){}public record Confirmation(@NotBlank String challengeId){}
+    public record Reason(@NotBlank @Size(max=500) String reason){}
     private final BorrowService service;public BorrowController(BorrowService service){this.service=service;}
     @PostMapping("/user/borrow-requests") public WorkflowViews.RequestView request(@AuthenticationPrincipal Actor a,@Valid @RequestBody CardLoginController.Proof i){return service.request(a,i);}
     @GetMapping({"/admin/borrow-requests","/user/borrow-requests"}) public PageView<WorkflowViews.RequestView> list(@AuthenticationPrincipal Actor a,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.requests(a,page,size);}
@@ -15,7 +15,7 @@ public class BorrowController {
     @PostMapping("/admin/borrow-requests/{id}/approve") public WorkflowViews.RequestView approve(@AuthenticationPrincipal Actor a,@PathVariable String id){return service.approve(a,id);}
     @PostMapping("/admin/borrow-requests/{id}/reject") public WorkflowViews.RequestView reject(@AuthenticationPrincipal Actor a,@PathVariable String id,@Valid @RequestBody Reason i){return service.reject(a,id,i.reason());}
     @PostMapping("/user/borrow-requests/{id}/cancel") public WorkflowViews.RequestView cancel(@AuthenticationPrincipal Actor a,@PathVariable String id){return service.cancel(a,id);}
-    @PostMapping("/admin/borrow-requests/{id}/handover") public WorkflowViews.RecordView handover(@AuthenticationPrincipal Actor a,@PathVariable String id,@Valid @RequestBody Confirmation i){return service.handover(a,id,i.challengeId());}
+    @PostMapping("/admin/borrow-requests/{id}/handover") public WorkflowViews.RecordView handover(@AuthenticationPrincipal Actor a,@PathVariable String id,@Valid @RequestBody BorrowService.Confirmation i){return service.handover(a,id,i);}
     @GetMapping({"/admin/borrow-records","/user/borrow-records","/user/history"}) public PageView<WorkflowViews.RecordView> records(@AuthenticationPrincipal Actor a,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.records(a,page,size);}
     @GetMapping("/user/borrow-eligibility") public EligibilityService.Eligibility eligible(@AuthenticationPrincipal Actor a,@RequestParam(required=false) String equipmentId){return service.eligibility(a,equipmentId);}
 }

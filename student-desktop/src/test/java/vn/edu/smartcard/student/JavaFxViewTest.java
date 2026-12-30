@@ -18,6 +18,18 @@ import java.time.Clock;
 
 /** Loads the real FXML/CSS on the native JavaFX event thread. No service harness is UI E2E. */
 class JavaFxViewTest extends ApplicationTest {
+ @Test void approvedAndReturnRequestsHaveNoSecondPinActionButBorrowedEquipmentCanRequestReturn(){interact(()->{try{
+  FXMLLoader loader=new FXMLLoader(getClass().getResource("/fxml/main.fxml"));root=loader.load();stage.getScene().setRoot(root);MainController controller=loader.getController();
+  var state=MainController.class.getDeclaredField("last");state.setAccessible(true);state.set(controller,new SessionManager.Snapshot(0,SessionManager.Phase.AUTHENTICATED,null,null,null,false,"",null));
+  var section=MainController.class.getDeclaredField("section");section.setAccessible(true);var actions=MainController.class.getDeclaredMethod("actions");actions.setAccessible(true);
+  @SuppressWarnings("unchecked") TableView<vn.edu.smartcard.student.viewmodel.DisplayRow> table=(TableView<vn.edu.smartcard.student.viewmodel.DisplayRow>)root.lookup("#dataTable");
+  var now=java.time.Instant.now();var equipment=new vn.edu.smartcard.student.dto.ApiDtos.Equipment("e","EQ1","cat","Device","","serial",java.math.BigDecimal.TEN,"GOOD","BORROWED");
+  var request=new vn.edu.smartcard.student.dto.ApiDtos.Request("r","s","c","e","Lab",now,now.plusSeconds(86400),"APPROVED",now.plusSeconds(3600),null);
+  section.set(controller,"requests");table.getItems().setAll(vn.edu.smartcard.student.viewmodel.DisplayRow.request(new vn.edu.smartcard.student.dto.ApiDtos.RequestRow(request,equipment,"Lab",now,null)));table.getSelectionModel().select(0);actions.invoke(controller);assertFalse(root.lookup("#primaryAction").isVisible());
+  var borrow=new vn.edu.smartcard.student.dto.ApiDtos.Borrow("b","r","s","e",now,now.plusSeconds(86400),null,"GOOD",null,"BORROWED");var returned=new vn.edu.smartcard.student.dto.ApiDtos.Return("ret","b","PENDING",now,null,null,false,null);
+  section.set(controller,"returns");table.getItems().setAll(vn.edu.smartcard.student.viewmodel.DisplayRow.returned(new vn.edu.smartcard.student.dto.ApiDtos.ReturnRow(returned,borrow,equipment,"Lab",null)));table.getSelectionModel().select(0);actions.invoke(controller);assertFalse(root.lookup("#primaryAction").isVisible());
+  section.set(controller,"borrows");table.getItems().setAll(vn.edu.smartcard.student.viewmodel.DisplayRow.borrow(new vn.edu.smartcard.student.dto.ApiDtos.BorrowRow(borrow,equipment,"Lab",null,null,java.util.List.of())));table.getSelectionModel().select(0);actions.invoke(controller);assertTrue(root.lookup("#primaryAction").isVisible());assertFalse(root.lookup("#primaryAction").isDisabled());
+ }catch(Exception e){throw new AssertionError(e);}});}
  @Test void changedRowUpdatesInPlaceAndPreservesOtherSelection(){interact(()->{try{
   FXMLLoader loader=new FXMLLoader(getClass().getResource("/fxml/main.fxml"));root=loader.load();stage.getScene().setRoot(root);MainController controller=loader.getController();
   var apply=MainController.class.getDeclaredMethod("applyRows",java.util.List.class);apply.setAccessible(true);

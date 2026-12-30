@@ -108,6 +108,8 @@ Các kiểm thử backend dùng **MySQL thật và chữ ký Applet jCardSim th�
 
 ## Trusted Card Agent
 
+Quy trình mượn/trả mới: [Admin xác nhận kiểm tra thực tế](docs/ADMIN_PHYSICAL_CONFIRMATION.md) — sinh viên ký khi gửi yêu cầu; Admin bàn giao/nhận trả bằng tài khoản, ghi chú và checkbox.
+
 Các lệnh bật/tắt dự án theo từng bước: [StratProject.md](StratProject.md).
 
 Đăng ký thiết bị một lần bằng `scripts/RegisterTrustedAgent.ps1`, sau đó chạy toàn hệ thống bằng `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\StartAdminSystem.ps1 -AutoStartAgent`. Windows DPAPI CurrentUser bảo vệ khóa thiết bị và mật khẩu Issuer nếu người dùng chủ động đồng ý ghi nhớ; không thay đổi Applet hoặc tự ghi thẻ.

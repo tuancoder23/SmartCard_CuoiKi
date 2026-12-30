@@ -166,12 +166,7 @@ export default function IssuanceWizard({
             },
           ]}
         />
-        <Alert
-          type="warning"
-          showIcon
-          title="PIN mặc định khi phát hành / cấp lại: 123456"
-          description="Đây là PIN công khai của phạm vi đồ án. Bất kỳ ai giữ thẻ trước khi kích hoạt đều có thể nhập PIN mặc định và đổi PIN. Cần bàn giao trực tiếp, xác minh người nhận và yêu cầu sinh viên đổi ngay. Không tương đương độ an toàn của PIN tạm ngẫu nhiên."
-        />
+
         <AgentSelection
           agentId={agent}
           reader={reader}
@@ -182,9 +177,7 @@ export default function IssuanceWizard({
         />
         {selected?.trusted && (
           <>
-            <Alert type={cardReady ? "success" : "warning"} showIcon
-              title={cardReady ? "Applet UNISSUED đã được kiểm tra — sẵn sàng phát hành" : "Cần kiểm tra Applet trên thẻ trước khi phát hành"}
-              description="Kết quả có hiệu lực 60 giây. Giữ nguyên thẻ trong reader. Agent sẽ kiểm tra lại thẻ ngay trước khi ghi. Đọc trạng thái sẽ SELECT Applet và có thể kết thúc phiên xác thực đang có trên thẻ." />
+            <Typography.Text type={cardReady ? "success" : "secondary"}>{cardReady ? "Applet UNISSUED — sẵn sàng phát hành" : "Chưa kiểm tra Applet"}</Typography.Text>
             <Button disabled={!agent || !reader || busy || (!!inspection.data && ["QUEUED","RUNNING"].includes(inspection.data.status))} onClick={async()=>{
               try{const result=await api<Job>(`/admin/card-agents/${agent}/jobs`,{method:"POST",body:{operation:"INSPECT",reader,requestId:crypto.randomUUID()}});setInspectId(result.id);}catch(e){setError(e);}
             }}>Kiểm tra Applet trước phát hành</Button>
@@ -303,12 +296,7 @@ export default function IssuanceWizard({
           </>
         )}
         {done && (
-          <Alert
-            type="success"
-            showIcon
-            title="Đã ghi thẻ và đăng ký khóa — chờ xác thực lần đầu"
-            description="Bàn giao trực tiếp cho sinh viên. Sinh viên nhập 123456, đổi sang PIN 6 chữ số khác PIN mặc định, rồi nhập lại PIN mới. Backend chỉ chuyển ACTIVE sau khi xác minh chữ ký Challenge–Response thực tế."
-          />
+          <Typography.Text type="success">Đã ghi thẻ và đăng ký khóa — chờ xác thực lần đầu</Typography.Text>
         )}
       </Space>
     </Modal>

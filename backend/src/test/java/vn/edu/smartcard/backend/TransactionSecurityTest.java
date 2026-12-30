@@ -32,10 +32,10 @@ class TransactionSecurityTest extends IntegrationSupport {
     @Test void wrongCardKeyCannotProvePossessionOfAnotherCard()throws Exception {
         TestCard first=card();TestCard second=card();var ch=post("/card/auth/challenge",null,Map.of("cardId",second.label),200);first.client.send(0x20,first.pin);byte[] signature=first.client.send(0x51,Base64.getDecoder().decode(ch.get("apduData").asText())).getData();post("/card/auth/verify",null,Map.of("challengeId",ch.get("challengeId").asText(),"signature",Base64.getEncoder().encodeToString(signature)),401);
     }
-    @Test void handoverRequiresVerifiedProofAndCardRevocationCancelsPreparedProof()throws Exception {
-        TestCard c=card();String req=borrowRequest(c,equipment(),clock.instant().plusSeconds(3600)).get("id").asText();post("/admin/borrow-requests/"+req+"/approve",adminToken,null,200);var ch=challenge(c,"BORROW_HANDOVER",null,req,null);
-        post("/admin/borrow-requests/"+req+"/handover",adminToken,Map.of("challengeId",ch.get("challengeId").asText()),409);
-        var proof=c.proof(ch);post("/user/transactions/"+proof.challengeId()+"/authorize",c.token,proof,200);post("/admin/cards/"+c.cardId+"/lock",adminToken,Map.of("reason","Card suspended"),200);post("/admin/borrow-requests/"+req+"/handover",adminToken,Map.of("challengeId",proof.challengeId()),409);assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM borrow_records WHERE request_id=?",Integer.class,req));
+    @Test void handoverRequiresPhysicalCheckAndCardRevocationStillBlocksDelivery()throws Exception {
+        TestCard c=card();String req=borrowRequest(c,equipment(),clock.instant().plusSeconds(3600)).get("id").asText();post("/admin/borrow-requests/"+req+"/approve",adminToken,null,200);
+        post("/admin/borrow-requests/"+req+"/handover",adminToken,Map.of("physicallyChecked",false,"note","Unchecked"),400);
+        post("/admin/cards/"+c.cardId+"/lock",adminToken,Map.of("reason","Card suspended"),200);post("/admin/borrow-requests/"+req+"/handover",adminToken,inspection(),409);assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM borrow_records WHERE request_id=?",Integer.class,req));
     }
     @Test void replacementCardKeepsStudentAndBorrowHistory()throws Exception {
         TestCard old=card();handover(old,equipment(),clock.instant().plusSeconds(3600));post("/admin/cards/"+old.cardId+"/revoke",adminToken,Map.of("reason","Lost original card"),200);

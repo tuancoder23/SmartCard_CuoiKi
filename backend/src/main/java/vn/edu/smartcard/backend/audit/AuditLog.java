@@ -19,4 +19,7 @@ public class AuditLog extends BaseRow {
     public String result;
     @Column(length=36,nullable=false)
     public String requestId;
+    @Column(length=36) public String studentId,equipmentId,businessRequestId;
+    @Column(length=500) public String beforeState,afterState;
+    @Column(length=1000) public String note;
 }

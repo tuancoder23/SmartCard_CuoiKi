@@ -35,11 +35,10 @@ public final class BackendApi {
  public Actor actor(String token){return get("/auth/me",token,Actor.class);}
  public Workspace workspace(String token){return get("/user/workspace",token,Workspace.class);}
  public void logout(String token){post("/auth/logout",token,null,Void.class,false);}
- public Challenge challenge(String token,Intent intent){return post("/user/transactions/challenge",token,intent,Challenge.class,false);}
+ public Challenge challenge(String token,Intent intent){if(!Set.of("BORROW_REQUEST","RETURN_REQUEST").contains(intent.purpose()))throw new StudentFailure("VALIDATION");return post("/user/transactions/challenge",token,intent,Challenge.class,false);}
  public Object commit(String token,String purpose,Proof proof){return switch(purpose){
   case "BORROW_REQUEST" -> post("/user/borrow-requests",token,proof,Request.class,true);
   case "RETURN_REQUEST" -> post("/user/return-requests",token,proof,Return.class,true);
-  case "BORROW_HANDOVER","RETURN_CONFIRMATION" -> post("/user/transactions/"+proof.challengeId()+"/authorize",token,proof,Void.class,true);
   default -> throw new StudentFailure("VALIDATION");};}
  public static String query(Map<String,?> values){StringJoiner query=new StringJoiner("&","?","");values.forEach((key,value)->{if(value!=null&&!value.toString().isBlank())query.add(URLEncoder.encode(key,java.nio.charset.StandardCharsets.UTF_8)+"="+URLEncoder.encode(value.toString(),java.nio.charset.StandardCharsets.UTF_8));});return query.toString();}
 }

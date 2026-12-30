@@ -56,15 +56,7 @@ export function JobStatus({ job }: { job?: Job }) {
           <Typography.Text>Card ID: {job.cardLabel}</Typography.Text>
         )}
         {bytes && (
-          <Alert
-            type={bytes[2] === 0 ? "error" : "info"}
-            title={`Chip: ${["Chưa phát hành", "Đang ghi", "Hoạt động", "Khóa vật lý"][bytes[0]] ?? "Không xác định"} • PIN còn ${bytes[2]} lần thử`}
-            description={
-              bytes[1] === 1
-                ? "Bắt buộc đổi PIN lần đầu. Chưa cho phép đọc dữ liệu hoặc đăng nhập Backend."
-                : "Trạng thái là kết quả đọc ở tác vụ này; hãy đọc lại nếu vừa đổi thẻ."
-            }
-          />
+          <Space orientation="vertical"><Typography.Text type={bytes[2] === 0 ? "danger" : undefined}>{`Chip: ${["Chưa phát hành", "Đang ghi", "Hoạt động", "Khóa vật lý"][bytes[0]] ?? "Không xác định"} • PIN còn ${bytes[2]} lần thử`}</Typography.Text>{bytes[1] === 1 && <Typography.Text type="secondary">Bắt buộc đổi PIN lần đầu</Typography.Text>}</Space>
         )}
         <Typography.Text type="secondary">
           Thời hạn tác vụ: {date(job.expiresAt)}. Trạng thái chip chỉ được hiển
@@ -210,12 +202,7 @@ export default function AgentPanel({
       size="large"
     >
       <Space orientation="vertical" style={{ width: "100%" }} size="large">
-        <Alert
-          type="info"
-          showIcon
-          title="Agent kết nối ra Backend bằng polling"
-          description="Trusted Agent chỉ đăng ký một lần bằng RegisterTrustedAgent.ps1; các lần sau tự xác thực lại. Job ghi thẻ vẫn cần phiên Admin hợp lệ. Agent online, có reader, có thẻ và Applet sẵn sàng là các trạng thái riêng."
-        />
+
         <Button
           onClick={async () => {
             try {
@@ -344,11 +331,7 @@ export default function AgentPanel({
           )}
         </Space>
         {card && (
-          <Alert
-            type="warning"
-            title={`Thẻ được chọn: ${card.cardId}`}
-            description="Đồng bộ yêu cầu sinh viên nhập PIN riêng tại terminal Agent. Không nhập PIN trên Website. Nếu hồ sơ đã ghi nhưng mất ACK, thực hiện đồng bộ có chủ thẻ lại; không tự đánh dấu đã đồng bộ."
-          />
+          <Typography.Text>Thẻ được chọn: {card.cardId}</Typography.Text>
         )}
         {job.error && <Failure error={job.error} />}
         <JobStatus job={job.data} />

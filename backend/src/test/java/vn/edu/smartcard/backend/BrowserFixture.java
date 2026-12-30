@@ -60,14 +60,8 @@ public final class BrowserFixture {
                 case "borrow" -> {
                     String equipment=input.path("equipmentId").asText();var challenge=call("/user/transactions/challenge",studentToken,Map.of("purpose","BORROW_REQUEST","equipmentId",equipment,"reason","Browser E2E with actual Applet signature","expectedBorrowAt",Instant.now().toString(),"expectedReturnAt",Instant.now().plusSeconds(172800).toString()));return call("/user/borrow-requests",studentToken,proof(challenge));
                 }
-                case "handover-proof" -> {
-                    var challenge=call("/user/transactions/challenge",studentToken,Map.of("purpose","BORROW_HANDOVER","borrowRequestId",input.path("requestId").asText()));var proof=proof(challenge);call("/user/transactions/"+proof.get("challengeId")+"/authorize",studentToken,proof);return json.valueToTree(Map.of("challengeId",proof.get("challengeId")));
-                }
                 case "return" -> {
                     var challenge=call("/user/transactions/challenge",studentToken,Map.of("purpose","RETURN_REQUEST","borrowRecordId",input.path("borrowId").asText()));return call("/user/return-requests",studentToken,proof(challenge));
-                }
-                case "return-proof" -> {
-                    var challenge=call("/user/transactions/challenge",studentToken,Map.of("purpose","RETURN_CONFIRMATION","borrowRecordId",input.path("borrowId").asText()));var proof=proof(challenge);call("/user/transactions/"+proof.get("challengeId")+"/authorize",studentToken,proof);return json.valueToTree(Map.of("challengeId",proof.get("challengeId")));
                 }
                 default -> throw new IllegalArgumentException("Unsupported TEST operation");
             }

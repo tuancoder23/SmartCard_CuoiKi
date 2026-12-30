@@ -4,6 +4,8 @@ Mở **PowerShell** trong VS Code hoặc Windows Terminal. Mỗi khối dưới 
 
 Trước khi dùng thẻ, mở JCIDE/JAVACOS với Applet đã cài và giữ simulator chạy. MySQL hiện tại phải đang hoạt động tại `127.0.0.1:8081`.
 
+Sau cập nhật nghiệp vụ mượn/trả, làm theo [hướng dẫn áp dụng Backend V6 và mở lại JavaFX](docs/ADMIN_PHYSICAL_CONFIRMATION.md#khởi-động-lại-để-áp-dụng). Sinh viên chỉ ký khi gửi yêu cầu mượn/trả; Admin xác nhận bàn giao/nhận lại bằng kiểm tra thực tế.
+
 ## Lệnh 1: Khởi động Admin Web, Backend và Card Agent
 
 Dùng hằng ngày khi Trusted Agent đã đăng ký và đã đồng ý lưu mật khẩu Issuer bằng DPAPI.

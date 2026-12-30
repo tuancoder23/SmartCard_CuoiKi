@@ -175,12 +175,7 @@ export default function StudentEditor({
           {preview && (
             <Image src={preview} width={100} alt="Ảnh sinh viên xem trước" />
           )}
-          <Alert
-            type="info"
-            showIcon
-            title="Ảnh gốc: tối đa 8 MiB, 16 triệu pixel"
-            description="Ảnh được lưu nguyên bản tại Backend. Card Agent chỉ nén bản ghi xuống chip tối đa 4096 byte khi phát hành hoặc đồng bộ."
-          />
+
           {saved && (
             <Alert
               type="warning"

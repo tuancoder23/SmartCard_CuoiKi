@@ -55,7 +55,7 @@ export function BorrowRequests({ handover = false }: { handover?: boolean }) {
           </Typography.Title>
           <Typography.Text type="secondary">
             {handover
-              ? "Chờ bằng chứng xác thực mới trước khi bàn giao thực tế."
+              ? "Admin kiểm tra sinh viên, thiết bị và xác nhận bàn giao thực tế."
               : "Phê duyệt chỉ giữ chỗ; phiếu mượn được tạo khi xác nhận bàn giao."}
           </Typography.Text>
         </div>
@@ -168,6 +168,7 @@ export function BorrowRequests({ handover = false }: { handover?: boolean }) {
                       onClick={() =>
                         setProof({
                           kind: "handover",
+                          status: r.request.status,
                           id: r.request.id,
                           student: r.student.fullName,
                           equipment: r.equipment.name,
@@ -300,6 +301,8 @@ export function Returns() {
                   onClick={() =>
                     setProof({
                       kind: "return",
+                      status: r.returned.status,
+                      canConfirm: r.borrow.record.returnedAt === null && r.borrow.equipment.status === "BORROWED",
                       id: r.returned.id,
                       student: r.borrow.student.fullName,
                       equipment: r.borrow.equipment.name,
@@ -527,6 +530,7 @@ export function History() {
                       onClick={() =>
                         setProof({
                           kind: "exception",
+                          status: r.record.status,
                           id: r.record.id,
                           student: r.student.fullName,
                           equipment: r.equipment.name,
@@ -627,6 +631,17 @@ export function AuditLogs() {
         {q.error && <Failure error={q.error} />}
         <Table<Audit>
           rowKey="id"
+          expandable={{
+            rowExpandable: (r) => !!r.businessRequestId,
+            expandedRowRender: (r) => <Descriptions bordered size="small" column={1} items={[
+              {key:"student",label:"Student ID",children:r.studentId},
+              {key:"equipment",label:"Device ID",children:r.equipmentId},
+              {key:"request",label:"Request ID nghiệp vụ",children:r.businessRequestId},
+              {key:"before",label:"Trạng thái trước",children:r.beforeState},
+              {key:"after",label:"Trạng thái sau",children:r.afterState},
+              {key:"note",label:"Ghi chú kiểm tra",children:r.note},
+            ]}/>,
+          }}
           loading={q.isPending}
           dataSource={q.data?.items}
           locale={{ emptyText: empty }}

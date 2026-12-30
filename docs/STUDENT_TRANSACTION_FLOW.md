@@ -1,5 +1,7 @@
 # Xác thực giao dịch mượn/trả
 
+> Cập nhật 30/12/2026: dialog PIN/challenge chỉ còn cho việc gửi yêu cầu mượn và gửi yêu cầu trả. Sinh viên theo dõi trạng thái sau khi gửi; Admin kiểm tra và bàn giao/nhận lại bằng tài khoản của mình. Xem [quy trình và kiểm thử mới](ADMIN_PHYSICAL_CONFIRMATION.md). Các mô tả ký lần hai bên dưới thuộc luồng cũ.
+
 Client giữ một `Pending` bất biến gồm intent, challenge và nội dung để sinh viên xem. Không lấy PIN từ lần đăng nhập. Challenge hết hạn hoặc sai purpose bị từ chối trước khi ký. Mỗi lần xác nhận yêu cầu PIN mới và grant một lần của Applet.
 
 ```mermaid

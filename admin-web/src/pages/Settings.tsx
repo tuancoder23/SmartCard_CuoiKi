@@ -1,5 +1,4 @@
 import {
-  Alert,
   App,
   Button,
   Card,
@@ -103,13 +102,7 @@ export default function Settings() {
       <div className="page-intro">
         <Typography.Title level={2}>Cài đặt hệ thống</Typography.Title>
       </div>
-      <Alert
-        type="info"
-        showIcon
-        title="Chính sách được Backend hỗ trợ"
-        description="Thay đổi có audit. Thời hạn phiên/thẻ áp dụng khi cấp mới; không tự gia hạn phiên hoặc thay đổi PIN thẻ đã phát hành."
-        style={{ marginBottom: 20 }}
-      />
+
       {q.error ? (
         <Failure error={q.error} retry={() => q.refetch()} />
       ) : (

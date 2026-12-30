@@ -4,7 +4,7 @@ import { parse } from "@babel/parser";
 import type { TSInterfaceDeclaration } from "@babel/types";
 import { it, expect } from "vitest";
 const api = JSON.parse(
-  readFileSync(resolve("../docs/OPENAPI_TRUSTED_AGENT.json"), "utf8"),
+  readFileSync(resolve("../docs/OPENAPI_ADMIN_CONFIRMATION.json"), "utf8"),
 );
 it("typed client DTO fields match independently exported live Backend OpenAPI", () => {
   const source = parse(readFileSync(resolve("src/api/types.ts"), "utf8"), {
@@ -66,6 +66,7 @@ it("typed client DTO fields match independently exported live Backend OpenAPI", 
     Pairing: "agent.AgentService.Pairing",
     Proof: "dashboard.AdminReadModels.ProofView",
     ReturnConfirmation: "returning.ReturnService.Confirmation",
+    HandoverConfirmation: "borrowing.BorrowService.Confirmation",
     Eligibility: "borrowing.EligibilityService.Eligibility",
     BorrowDetail: "dashboard.AdminReadModels.BorrowDetail",
   };

@@ -1,5 +1,7 @@
 # Xác thực riêng cho từng giao dịch
 
+> Cập nhật 30/12/2026: cơ chế ký yêu cầu tiếp tục áp dụng cho BORROW_REQUEST và RETURN_REQUEST. Hai purpose BORROW_HANDOVER/RETURN_CONFIRMATION không còn được cấp mới; Admin xác nhận bằng tài khoản, ghi chú và kiểm tra thực tế. Xem [API và quy trình mới](ADMIN_PHYSICAL_CONFIRMATION.md); phần proof Admin bên dưới được giữ để tham chiếu lịch sử.
+
 ## Registry và signed payload
 
 Backend lưu context bất biến gồm transactionId, purpose, studentId, card rowId, sessionId, equipment UUID, target UUID, reason và thời gian dự kiến. SHA256 của canonical JSON lưu cùng nonce32 và TTL. JSON là dữ liệu registry nội bộ; **không gửi JSON xuống Applet để ký**.
