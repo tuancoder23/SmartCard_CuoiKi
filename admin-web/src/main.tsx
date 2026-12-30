@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./theme/app.css";
+import "./theme/admin.css";
 const cache = new QueryClient({
   defaultOptions: {
     queries: { retry: false, staleTime: 10000 },
@@ -21,17 +22,30 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           colorPrimary: "#2563EB",
           colorInfo: "#2563EB",
           colorBgLayout: "#F5F7FB",
+          colorText: "#172B4D",
+          colorTextSecondary: "#52647D",
+          colorBorder: "#D6DFEB",
           borderRadius: 10,
-          fontFamily: "Inter, Segoe UI, Arial, sans-serif",
-          controlHeight: 38,
+          fontFamily: '"Segoe UI", Arial, sans-serif',
+          controlHeight: 40,
         },
         components: {
           Layout: { headerBg: "#FFFFFF", siderBg: "#FFFFFF" },
           Menu: {
-            itemSelectedBg: "#EFF6FF",
-            itemSelectedColor: "#2563EB",
-            itemHeight: 43,
+            darkItemBg: "#101F35",
+            darkSubMenuItemBg: "#101F35",
+            darkItemColor: "#C1CDDD",
+            darkGroupTitleColor: "#94A6BE",
+            darkItemSelectedBg: "#244D86",
+            darkItemSelectedColor: "#FFFFFF",
+            itemHeight: 44,
           },
+          Table: {
+            headerBg: "#F5F7FB",
+            rowHoverBg: "#F0F5FD",
+            cellPaddingBlock: 16,
+          },
+          Card: { headerFontSize: 16 },
         },
       }}
     >

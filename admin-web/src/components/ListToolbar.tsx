@@ -18,7 +18,7 @@ export function ListToolbar({
 }) {
   return (
     <div className="list-toolbar">
-      <Space wrap>
+      <Space wrap className="toolbar-filters">
         <Input.Search
           key={search}
           defaultValue={search}
@@ -27,7 +27,7 @@ export function ListToolbar({
           allowClear
           prefix={<SearchOutlined />}
           onSearch={(value) => onChange({ search: value })}
-          style={{ width: 280 }}
+          className="toolbar-search"
         />
         {statuses && (
           <Select
@@ -47,7 +47,9 @@ export function ListToolbar({
           Tải lại
         </Button>
       </Space>
-      <Space wrap>{children}</Space>
+      <Space wrap className="toolbar-actions">
+        {children}
+      </Space>
     </div>
   );
 }

@@ -1,14 +1,13 @@
-import { Card, Col, Row, Statistic, Typography } from "antd";
+import { Badge, Card, Col, Row, Statistic, Typography } from "antd";
+import {
+  ArrowRightOutlined,
+  CreditCardOutlined,
+  SwapOutlined,
+  TeamOutlined,
+  ToolOutlined,
+} from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  Legend,
-} from "recharts";
 import { api } from "../api/client";
 import type { Overview } from "../api/types";
 import { Failure, money } from "../components/common";
@@ -53,22 +52,83 @@ export default function Dashboard() {
         { name: "Bảo trì", value: d!.maintenance },
       ]
     : [];
+  const primaryMetrics = [
+    {
+      title: "Tổng sinh viên",
+      value: w?.students,
+      path: "students",
+      icon: <TeamOutlined />,
+    },
+    {
+      title: "Thẻ hoạt động",
+      value: w?.activeCards,
+      path: "cards?status=ACTIVE",
+      icon: <CreditCardOutlined />,
+    },
+    {
+      title: "Thiết bị khả dụng",
+      value: w?.available,
+      path: "equipment?status=AVAILABLE",
+      icon: <ToolOutlined />,
+    },
+    {
+      title: "Đang mượn",
+      value: w?.borrowed,
+      path: "equipment?status=BORROWED",
+      icon: <SwapOutlined />,
+    },
+  ];
+  const primaryTitles = new Set(primaryMetrics.map((m) => m.title));
+  const queue = [
+    {
+      title: "Yêu cầu mượn chờ",
+      value: w?.pendingBorrowRequests,
+      path: "requests?status=PENDING",
+    },
+    {
+      title: "Yêu cầu trả chờ",
+      value: w?.pendingReturnRequests,
+      path: "returns?status=PENDING",
+    },
+    {
+      title: "Phiếu mượn quá hạn",
+      value: w?.overdue,
+      path: "history?overdue=true",
+    },
+  ];
+  const chartColors = ["#2563EB", "#7C3AED", "#C17B13", "#64748B"];
+  const chartTotal = chart.reduce((sum, item) => sum + item.value, 0);
   return (
     <>
       <div className="page-intro">
         <div>
-          <Typography.Title level={2}>Tổng quan hoạt động</Typography.Title>
+          <span className="page-eyebrow">KHÔNG GIAN QUẢN TRỊ</span>
+          <Typography.Title level={1}>Tổng quan hoạt động</Typography.Title>
           <Typography.Text type="secondary">
-            Dữ liệu hiện tại từ hệ thống • tự cập nhật mỗi 15 giây
+            Sinh viên, thiết bị và các giao dịch đang diễn ra.
           </Typography.Text>
         </div>
-        <span className="live-label">● Đang đồng bộ</span>
+        <Badge
+          className="overview-status"
+          status={q.isPending ? "processing" : "success"}
+          text={
+            q.isPending
+              ? "Đang tải dữ liệu"
+              : `Cập nhật ${new Date(q.dataUpdatedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`
+          }
+        />
       </div>
       <Row gutter={[16, 16]}>
-        {metrics.map(([title, value, path]) => (
-          <Col key={title} xs={24} sm={12} lg={6}>
-            <Link to={`/${path}`}>
+        {primaryMetrics.map(({ title, value, path, icon }) => (
+          <Col key={title} xs={12} sm={12} lg={6}>
+            <Link to={`/${path}`} className="metric-link">
               <Card loading={q.isPending} className="metric-card">
+                <div className="metric-top">
+                  <span className="metric-icon" aria-hidden="true">
+                    {icon}
+                  </span>
+                  <ArrowRightOutlined aria-hidden="true" />
+                </div>
                 <Statistic title={title} value={value ?? 0} />
               </Card>
             </Link>
@@ -76,39 +136,63 @@ export default function Dashboard() {
         ))}
       </Row>
       <Row gutter={[20, 20]} style={{ marginTop: 24 }}>
-        <Col xs={24} lg={15}>
+        <Col xs={24} xl={15}>
           <Card title="Phân bố thiết bị" loading={q.isPending}>
-            {chart.some((c) => c.value > 0) ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    isAnimationActive={false}
-                    data={chart}
-                    dataKey="value"
-                    innerRadius={70}
-                    outerRadius={105}
-                    paddingAngle={3}
-                  >
-                    {chart.map((_, i) => (
-                      <Cell
-                        key={i}
-                        fill={["#2563EB", "#60A5FA", "#FBBF24", "#A5B4FC"][i]}
+            {chartTotal > 0 ? (
+              <ul
+                className="equipment-distribution"
+                aria-label="Phân bố theo trạng thái thiết bị"
+              >
+                {chart.map((item, index) => (
+                  <li key={item.name}>
+                    <div className="distribution-label">
+                      <span>{item.name}</span>
+                      <strong>
+                        {item.value} <small>thiết bị</small>
+                      </strong>
+                    </div>
+                    <div className="distribution-track" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${(item.value / chartTotal) * 100}%`,
+                          background: chartColors[index],
+                        }}
                       />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <Typography.Paragraph>
                 Chưa có thiết bị trong các trạng thái khả dụng, giữ chỗ, mượn
                 hoặc bảo trì.
               </Typography.Paragraph>
             )}
+            <dl
+              className="chart-summary"
+              aria-label="Số lượng theo trạng thái thiết bị"
+            >
+              {chart.map((item) => (
+                <div key={item.name}>
+                  <dt>{item.name}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
           </Card>
         </Col>
-        <Col xs={24} lg={9}>
+        <Col xs={24} xl={9}>
+          <Card title="Cần xử lý" className="queue-card" loading={q.isPending}>
+            <div className="work-queue">
+              {queue.map((item) => (
+                <Link key={item.path} to={`/${item.path}`}>
+                  <span>{item.title}</span>
+                  <strong>{item.value ?? 0}</strong>
+                  <ArrowRightOutlined aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </Card>
           <Card
             title="Bồi thường cần theo dõi"
             className="compensation-card"
@@ -118,15 +202,32 @@ export default function Dashboard() {
             <Typography.Title level={2}>
               {money(w?.unpaidCompensation ?? 0)}
             </Typography.Title>
-            <Typography.Paragraph type="secondary">
-              Phí được Backend ghi nhận theo giao dịch tiếp nhận thực tế.
-            </Typography.Paragraph>
             <Link to="/violations?status=UNPAID">
               Xem vi phạm và bồi thường →
             </Link>
           </Card>
         </Col>
       </Row>
+      <Card
+        className="snapshot-card"
+        title="Số liệu chi tiết"
+        loading={q.isPending}
+      >
+        <div className="snapshot-grid">
+          {metrics
+            .filter(
+              ([title]) =>
+                !primaryTitles.has(title) &&
+                !queue.some((item) => item.title === title),
+            )
+            .map(([title, value, path]) => (
+              <Link to={`/${path}`} key={title}>
+                <span>{title}</span>
+                <strong>{value ?? 0}</strong>
+              </Link>
+            ))}
+        </div>
+      </Card>
     </>
   );
 }

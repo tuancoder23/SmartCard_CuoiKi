@@ -5,6 +5,8 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  Drawer,
+  Grid,
   Layout,
   Menu,
   Space,
@@ -82,6 +84,9 @@ function AdminLayout() {
   const admin = useSession()!;
   const [collapsed, setCollapsed] = useState(false);
   const [agent, setAgent] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const screens = Grid.useBreakpoint();
+  const isMobile = screens.md === false;
   const agents = useAgents();
   const location = useLocation();
   const navigate = useNavigate();
@@ -104,65 +109,130 @@ function AdminLayout() {
     }
   };
   useEffect(() => {
+    setMobileMenu(false);
+  }, [location.pathname, isMobile]);
+  useEffect(() => {
     const verify = () => api("/auth/me").catch(() => {});
     verify();
     window.addEventListener("focus", verify);
     return () => window.removeEventListener("focus", verify);
   }, []);
+  const navigation = (
+    <Menu
+      aria-label="Điều hướng quản trị"
+      theme="dark"
+      mode="inline"
+      selectedKeys={[location.pathname]}
+      onClick={({ key }) => {
+        navigate(key);
+        setMobileMenu(false);
+      }}
+      items={[
+        {
+          key: "overview",
+          type: "group",
+          label: "TỔNG QUAN",
+          children: menu.slice(0, 1),
+        },
+        {
+          key: "management",
+          type: "group",
+          label: "QUẢN LÝ",
+          children: menu.slice(1, 5),
+        },
+        {
+          key: "operations",
+          type: "group",
+          label: "MƯỢN & TRẢ",
+          children: menu.slice(5, 10),
+        },
+        {
+          key: "system",
+          type: "group",
+          label: "HỆ THỐNG",
+          children: menu.slice(10),
+        },
+      ].map((group) => ({
+        ...group,
+        type: "group" as const,
+        children: group.children.map(([key, label, icon]) => ({
+          key,
+          label,
+          icon: <span aria-hidden="true">{icon}</span>,
+        })),
+      }))}
+    />
+  );
+  const brand = (compact: boolean) => (
+    <div className="brand">
+      <span className="brand-symbol" aria-hidden="true">
+        <CreditCardOutlined />
+      </span>
+      {!compact && (
+        <div>
+          <strong>SMART CARD</strong>
+          <small>Quản trị thiết bị</small>
+        </div>
+      )}
+    </div>
+  );
   return (
     <Layout className="admin-shell">
-      <Layout.Sider
-        width={252}
-        collapsed={collapsed}
-        collapsible
-        trigger={null}
-        breakpoint="lg"
-        onBreakpoint={(broken) => setCollapsed(broken)}
-        theme="light"
-        className="sidebar"
+      <a className="skip-link" href="#main-content">
+        Đến nội dung chính
+      </a>
+      {!isMobile && (
+        <Layout.Sider
+          width={252}
+          collapsed={collapsed}
+          collapsible
+          trigger={null}
+          breakpoint="lg"
+          onBreakpoint={(broken) => setCollapsed(broken)}
+          theme="dark"
+          className="sidebar"
+        >
+          {brand(collapsed)}
+          {navigation}
+          {!collapsed && <div className="sidebar-footer">CỔNG QUẢN TRỊ</div>}
+        </Layout.Sider>
+      )}
+      <Drawer
+        className="mobile-navigation"
+        title={brand(false)}
+        placement="left"
+        open={isMobile && mobileMenu}
+        onClose={() => setMobileMenu(false)}
+        size={280}
       >
-        <div className="brand">
-          <span className="brand-symbol">
-            <CreditCardOutlined />
-          </span>
-          {!collapsed && (
-            <div>
-              <strong>SMART CARD</strong>
-              <small>Quản trị thiết bị</small>
-            </div>
-          )}
-        </div>
-        <Menu
-          mode="inline"
-          selectedKeys={[location.pathname]}
-          onClick={({ key }) => navigate(key)}
-          items={menu.map(([key, label, icon]) => ({
-            key,
-            label,
-            icon: <span aria-hidden="true">{icon}</span>,
-          }))}
-        />
-        {!collapsed && (
-          <div className="sidebar-footer">
-            Hệ thống mượn / trả thiết bị
-            <br />
-            <span>Quản lý bằng danh tính thẻ</span>
-          </div>
-        )}
-      </Layout.Sider>
-      <Layout>
+        {navigation}
+      </Drawer>
+      <Layout className="main-layout">
         <Layout.Header className="app-header">
           <Space>
             <Button
               type="text"
-              aria-label="Thu gọn menu"
+              aria-label={
+                isMobile
+                  ? "Mở menu"
+                  : collapsed
+                    ? "Mở rộng menu"
+                    : "Thu gọn menu"
+              }
+              aria-expanded={isMobile ? mobileMenu : !collapsed}
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
+              onClick={() =>
+                isMobile ? setMobileMenu(true) : setCollapsed(!collapsed)
+              }
             />
             <Breadcrumb items={[{ title: "Quản trị" }, { title }]} />
           </Space>
-          <Space size="middle">
-            <Button icon={<ApiOutlined />} onClick={() => setAgent(true)}>
+          <Space className="header-actions" size="middle">
+            <Button
+              className="agent-status-button"
+              icon={<ApiOutlined />}
+              onClick={() => setAgent(true)}
+            >
               <Badge
                 status={
                   agents.data?.some((a) => a.connected) ? "success" : "default"
@@ -174,7 +244,7 @@ function AdminLayout() {
                 }
               />
             </Button>
-            <Avatar style={{ background: "#DBEAFE", color: "#2563EB" }}>
+            <Avatar className="admin-avatar">
               {admin.username.slice(0, 1).toUpperCase()}
             </Avatar>
             <Typography.Text className="admin-name">
@@ -185,11 +255,16 @@ function AdminLayout() {
               icon={<LogoutOutlined />}
               onClick={logout}
             >
-              Đăng xuất
+              <span className="logout-label">Đăng xuất</span>
             </Button>
           </Space>
         </Layout.Header>
-        <Layout.Content className="app-content">
+        <Layout.Content
+          id="main-content"
+          role="main"
+          tabIndex={-1}
+          className="app-content"
+        >
           <Suspense
             key={location.pathname}
             fallback={
