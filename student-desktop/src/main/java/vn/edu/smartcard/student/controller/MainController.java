@@ -8,6 +8,8 @@ import javafx.scene.image.*;
 import javafx.scene.layout.*;
 import javafx.stage.*;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.css.PseudoClass;
+import javafx.scene.shape.SVGPath;
 import vn.edu.smartcard.student.service.StudentCoordinator;
 import vn.edu.smartcard.student.session.SessionManager;
 import vn.edu.smartcard.student.smartcard.*;
@@ -23,6 +25,7 @@ import java.util.function.Function;
 
 public final class MainController {
  @FXML private VBox sidebar,loginPane,changePane,businessPane,dashboardBox,oldPinBox;
+ @FXML private HBox noticeBar;
  @FXML private ScrollPane profilePane;
  @FXML private Label messageLabel,cardStatusLabel,cardIdLabel,triesLabel,changeTitle,pageTitle,pageSubtitle,profileName,profileCode,profileClass,profileCardId,profileDetails,welcomeLabel,homeCardLabel,borrowedCount,pendingCount,approvedCount,overdueCount,violationCount,compensationLabel,eligibilityLabel,pageLabel;
  @FXML private PasswordField loginPin,oldPin,newPin,confirmPin;
@@ -37,7 +40,28 @@ public final class MainController {
  private StudentCoordinator coordinator;private SessionManager.Snapshot last;private Workspace previousWorkspace;private CardProtocol.Personal previousPersonal;
  private String section="home";private int page,categoryPage;private long total,pageRevision,categoryRevision;private boolean updating,needsReload,disposed,categoryLoading;private Stage dialog;private Dialog<?> informationDialog;private TransactionDialogController transactionController;
  public record Choice(String code,String label){@Override public String toString(){return label;}}
- @FXML private void initialize(){dataTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);pageTitle.setText("Trang chủ");pageSubtitle.setText("Các yêu cầu gần đây và dữ liệu nghiệp vụ từ Backend.");List<TableColumn<DisplayRow,String>> columns=List.of(col0,col1,col2,col3,col4,col5);for(int i=0;i<6;i++){final int column=i;columns.get(i).setCellValueFactory(c->new ReadOnlyStringWrapper(c.getValue().cell(column)));}dataTable.getSelectionModel().selectedItemProperty().addListener((o,old,row)->actions());}
+ @FXML private void initialize(){
+  noticeBar.visibleProperty().bind(busyIndicator.visibleProperty().or(messageLabel.textProperty().isNotEmpty()));
+  noticeBar.managedProperty().bind(noticeBar.visibleProperty());
+  decorateNavigation();
+  labelField(loginPane,"Đầu đọc thẻ",readerCombo);labelField(loginPane,"PIN hiện tại",loginPin);
+  labelField(oldPinBox,"PIN hiện tại",oldPin);labelField(changePane,"PIN mới",newPin);labelField(changePane,"Xác nhận PIN mới",confirmPin);
+  dataTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);pageTitle.setText("Trang chủ");pageSubtitle.setText("Các yêu cầu gần đây và dữ liệu nghiệp vụ từ Backend.");List<TableColumn<DisplayRow,String>> columns=List.of(col0,col1,col2,col3,col4,col5);for(int i=0;i<6;i++){final int column=i;columns.get(i).setCellValueFactory(c->new ReadOnlyStringWrapper(c.getValue().cell(column)));}dataTable.getSelectionModel().selectedItemProperty().addListener((o,old,row)->actions());}
+ private void labelField(Parent pane,String text,Control field){for(Node node:pane.lookupAll(".label"))if(node instanceof Label label&&text.equals(label.getText()))label.setLabelFor(field);}
+ private void decorateNavigation(){
+  Map<String,String> icons=Map.of(
+   "home","M3 11 L12 3 L21 11 M5 9 V21 H10 V15 H14 V21 H19 V9",
+   "profile","M16 7 A4 4 0 1 1 8 7 A4 4 0 1 1 16 7 M4 21 V19 A8 8 0 0 1 20 19 V21",
+   "equipment","M3 4 H21 V16 H3 Z M8 21 H16 M12 16 V21",
+   "requests","M6 3 H18 V21 H6 Z M9 8 H15 M9 12 H15 M9 16 H13",
+   "borrows","M3 7 L12 3 L21 7 V18 L12 22 L3 18 Z M3 7 L12 11 L21 7 M12 11 V22",
+   "returns","M20 7 H4 M8 3 L4 7 L8 11 M4 17 H20 M16 13 L20 17 L16 21",
+   "history","M3 11 A9 9 0 1 1 6 19 M3 4 V11 H10 M12 7 V12 L16 14",
+   "violations","M12 3 L22 21 H2 Z M12 9 V14 M12 17 V18",
+   "pin","M6 10 V7 A6 6 0 0 1 18 7 V10 M4 10 H20 V22 H4 Z M12 14 V18");
+  for(Node node:sidebar.getChildren())if(node instanceof Button button){SVGPath icon=new SVGPath();icon.setContent(icons.get(button.getUserData()));icon.getStyleClass().add("nav-icon");icon.setScaleX(.75);icon.setScaleY(.75);icon.setMouseTransparent(true);button.setGraphic(icon);}
+ }
+ private void updateNavigation(){for(Node node:sidebar.getChildren())if(node instanceof Button button)button.pseudoClassStateChanged(PseudoClass.getPseudoClass("active"),section.equals(button.getUserData()));}
  public void configure(StudentCoordinator coordinator){this.coordinator=coordinator;coordinator.sessions().listen(state->{if(!disposed)Platform.runLater(()->{if(!disposed&&coordinator.sessions().current(state.generation()))render(state);});});coordinator.onReadersChanged(readers->fx(()->{updateReaders(readers);var state=coordinator.sessions().snapshot();if(state.phase()==SessionManager.Phase.WAITING&&!state.busy()&&readers.stream().anyMatch(r->r.name().equals(readerCombo.getValue())&&r.present()))messageLabel.setText("Đã phát hiện thẻ. Bấm Kết nối thẻ rồi nhập PIN để xác thực.");}));refreshReaders();coordinator.start();}
  private void render(SessionManager.Snapshot state){
   boolean changed=last==null||state.generation()!=last.generation();last=state;if(changed){pageRevision++;categoryRevision++;categoryLoading=false;}
@@ -59,6 +83,7 @@ public final class MainController {
    if(needsReload&&!state.busy()&&state.pending()==null&&!normalChange&&!showProfile){needsReload=false;loadPage(true);}
   }
   actions();
+  updateNavigation();
  }
  private void applyRows(List<DisplayRow> rows){
   var items=dataTable.getItems();if(items.equals(rows))return;
@@ -122,7 +147,7 @@ public final class MainController {
  private void showError(Throwable error){while((error instanceof CompletionException||error instanceof ExecutionException)&&error.getCause()!=null)error=error.getCause();if(error instanceof StudentFailure failure){if(!failure.code().equals("BUSY")&&!failure.code().equals("STALE_SESSION"))messageLabel.setText(failure.getMessage());}else messageLabel.setText("Không hoàn tất thao tác. Kiểm tra kết nối rồi tải lại trạng thái.");}
  private void fx(Runnable action){if(!disposed)Platform.runLater(()->{if(!disposed)action.run();});}
  private void clearSecrets(){loginPin.clear();oldPin.clear();newPin.clear();confirmPin.clear();}
- private void trackDialog(Dialog<?> value){informationDialog=value;value.setOnHidden(event->{if(informationDialog==value)informationDialog=null;});}
+ private void trackDialog(Dialog<?> value){value.getDialogPane().getStylesheets().add(getClass().getResource("/css/student.css").toExternalForm());informationDialog=value;value.setOnHidden(event->{if(informationDialog==value)informationDialog=null;});}
  private void closeDialog(){if(informationDialog!=null){Dialog<?> previous=informationDialog;informationDialog=null;previous.close();}if(transactionController!=null){transactionController.clear();transactionController=null;}if(dialog!=null){Stage old=dialog;dialog=null;old.close();}}
  public void dispose(){disposed=true;clearSecrets();closeDialog();dataTable.getItems().clear();profilePhoto.setImage(null);homePhoto.setImage(null);profileDetails.setText("");profileName.setText("");profileCode.setText("");last=null;previousPersonal=null;previousWorkspace=null;}
 }
