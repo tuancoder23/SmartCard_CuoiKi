@@ -17,6 +17,21 @@ import java.util.concurrent.*;
 import static vn.edu.smartcard.agent.AgentProtocol.*;
 
 class CardWorkerTest {
+    @Test void slowProgressHttpDoesNotLetExclusiveTransactionExpire()throws Exception{
+        var exchanged=new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
+        var owners=new ArrayList<String>();
+        CardReaders timed=new CardReaders(){public List<Reader> list(){return List.of(new Reader("test reader",true));}public CardClient open(String name){return new CardClient(command->{long now=System.nanoTime();if(now-exchanged.get()>TimeUnit.SECONDS.toNanos(5))throw new javax.smartcardio.CardException("simulated exclusive idle reset");exchanged.set(now);owners.add(Thread.currentThread().getName());return sim.transmitCommand(command);});}};
+        CardWorker safe=new CardWorker(timed,issuer.getPrivate(),()->null,receipts);
+        assertTrue(safe.execute(issue,p->{if(p.stage().equals("INITIALIZED"))Thread.sleep(6000);}).success());
+        assertTrue(owners.stream().allMatch(Thread.currentThread().getName()::equals));
+    }
+    @Test void pinPromptDoesNotHoldExclusiveCardConnection()throws Exception{
+        issue();activate();String fp=fingerprint();var held=new java.util.concurrent.atomic.AtomicBoolean();
+        CardReaders guarded=new CardReaders(){public List<Reader> list(){return List.of(new Reader("test reader",true));}public CardClient open(String name){held.set(true);return new CardClient(sim::transmitCommand,()->held.set(false));}};
+        CardWorker safe=new CardWorker(guarded,issuer.getPrivate(),()->{assertFalse(held.get(),"Human PIN entry must not hold a Windows exclusive transaction");return "654321".getBytes();},receipts);
+        assertTrue(safe.execute(operation("SYNC_PROFILE",fp),progress::add).success());
+        assertFalse(held.get());
+    }
     @TempDir Path receipts;
     KeyPair issuer;Simulator sim;CardClient client;CardReaders readers;CardWorker worker;Claim issue;
     final List<Progress> progress=new ArrayList<>();

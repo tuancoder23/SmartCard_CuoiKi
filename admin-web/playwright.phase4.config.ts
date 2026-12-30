@@ -1,0 +1,3 @@
+if(process.env.PHASE5_WEB_URL&&!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(process.env.PHASE5_WEB_URL))throw new Error('Test browser requires an explicit loopback URL');
+import { defineConfig } from '@playwright/test';
+export default defineConfig({testDir:'./tests/phase4',outputDir:'reports/phase4-artifacts',workers:1,retries:0,timeout:240000,expect:{timeout:20000},reporter:[['list'],['json',{outputFile:'reports/phase4-e2e.json'}]],use:{actionTimeout:15000,baseURL:process.env.PHASE5_WEB_URL??'http://127.0.0.1:3000',browserName:'chromium',headless:true,viewport:{width:1440,height:1000},trace:'off',video:'off',screenshot:'only-on-failure'}});

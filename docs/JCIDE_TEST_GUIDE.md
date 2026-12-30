@@ -49,6 +49,25 @@ Thay placeholder trước khi chạy. Không dùng credential mặc định củ
 
 ## Kiểm tra PC/SC
 
+### INSTALL thiếu issuer public key
+
+Nếu lệnh INSTALL có `C9 00`, application-specific parameters đang rỗng. Applet này yêu cầu đúng 65 byte public point P-256 dạng uncompressed bắt đầu `04`; không bỏ điều kiện kiểm tra trong `EquipmentCard.install` và không dùng public key tùy ý vì Agent cần private key tương ứng.
+
+Tạo issuer mới cho Applet chưa cài, hoặc đọc lại keystore hiện có (không thay private key):
+
+```powershell
+Set-Location E:\SmartCard_CuoiKi
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\InitializeIssuer.ps1
+# Với keystore riêng đã có:
+# powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\InitializeIssuer.ps1 -Keystore 'C:\duong-dan\issuer.p12' -Alias 'issuer'
+```
+
+Script hỏi kín mật khẩu tại terminal, tạo/đọc PKCS12, xuất public point và điền `parameter` vào các project JCIDE hiện có. Keystore mặc định `.tools/local-issuer/issuer.p12`, alias `issuer`; point công khai `.tools/local-issuer/public-point.txt`. Giữ cùng keystore cho Card Agent. Script không cài, reset hoặc phát hành thẻ.
+
+Sau khi lưu/đóng project và chạy script, mở lại project đã cập nhật. Nếu cài thủ công qua cửa sổ GlobalPlatform, đọc `public-point.txt` và dán vào ô application/install data: chỉ chuỗi hex 65 byte, không thêm `C9`, byte độ dài `41` hay private key. GP tool bao gói thành `C9 41 ...`. Trước khi INSTALL kiểm tra package đã được Download thành công và Applet chưa tồn tại; không xóa package hoặc reset simulator đang giữ dữ liệu để thử lại.
+
+Mã `6985` còn có thể xuất phát từ trạng thái GlobalPlatform. Sau khi sửa tham số, nếu vẫn lỗi, cần giữ toàn bộ log Select Card Manager/Auth/Download/Install để xác định tiếp; không tuyên bố đã cài thành công chỉ vì XML đã có public key.
+
 ```powershell
 # Chỉ liệt kê reader:
 java -cp target/test-classes vn.edu.smartcard.host.PcscRunner

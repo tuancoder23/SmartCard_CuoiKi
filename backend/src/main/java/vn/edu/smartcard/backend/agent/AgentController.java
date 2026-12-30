@@ -7,8 +7,12 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 @RestController @RequestMapping("/api/v1")
 public class AgentController {
-    private final AgentService service;
-    public AgentController(AgentService service){this.service=service;}
+    private final AgentService service;private final TrustedAgentService trusted;
+    public AgentController(AgentService service,TrustedAgentService trusted){this.service=service;this.trusted=trusted;}
+    @PostMapping("/agent/register") public TrustedAgentService.Registered register(@Valid @RequestBody TrustedAgentService.Registration input){return trusted.register(input);}
+    @PostMapping("/agent/auth/challenge") public TrustedAgentService.Challenge challenge(@Valid @RequestBody TrustedAgentService.Device input){return trusted.challenge(input);}
+    @PostMapping("/agent/auth/verify") public AgentService.Paired verify(@Valid @RequestBody TrustedAgentService.Proof input){return trusted.authenticate(input);}
+    @PostMapping("/admin/card-agents/{id}/revoke") public void revoke(@AuthenticationPrincipal Actor a,@PathVariable String id){trusted.revoke(a,id);}
     public record Pair(@NotBlank @Size(max=80) String code){}
     @PostMapping("/admin/card-agents/pairings") public AgentService.Pairing pairing(@AuthenticationPrincipal Actor a){return service.pairing(a);}
     @GetMapping("/admin/card-agents") public List<AgentService.AgentView> agents(@AuthenticationPrincipal Actor a){return service.agents(a);}

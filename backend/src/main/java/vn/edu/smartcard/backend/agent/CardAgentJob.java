@@ -4,6 +4,7 @@ import java.time.Instant;
 import vn.edu.smartcard.backend.common.BaseRow;
 @Entity @Table(name="card_agent_jobs")
 public class CardAgentJob extends BaseRow {
+    @Column(nullable=false,length=36) public String adminSessionId;
     @Column(nullable=false,length=36) public String agentId,requestId;
     @Column(nullable=false,length=32) public String operation,status;
     @Column(length=36) public String targetId;

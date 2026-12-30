@@ -5,7 +5,10 @@ public final class AgentLoop {
     private final BackendChannel backend;private final CardReaders readers;private final CardWorker worker;
     public AgentLoop(BackendChannel backend,CardReaders readers,CardWorker worker){this.backend=backend;this.readers=readers;this.worker=worker;}
     public void once()throws Exception{
-        backend.post("heartbeat",new Heartbeat(readers.list()),Void.class);
+        java.util.List<Reader> available;
+        try{available=readers.list();}catch(javax.smartcardio.CardException e){available=java.util.List.of();}
+        backend.post("heartbeat",new Heartbeat(available),Void.class);
+        if(available.stream().noneMatch(Reader::present))return;
         Claim job=backend.post("claim",java.util.Map.of(),Claim.class);if(job==null)return;
         Result result;
         try{result=worker.execute(job,p->backend.post("jobs/"+job.id()+"/progress",p,Void.class));}

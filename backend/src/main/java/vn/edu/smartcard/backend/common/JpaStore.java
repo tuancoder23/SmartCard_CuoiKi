@@ -7,6 +7,8 @@ public class JpaStore {
     @PersistenceContext private EntityManager em;
     public <T> T get(Class<T> type,String id){T row=em.find(type,id);if(row==null)throw DomainError.missing();return row;}
     public <T> T lock(Class<T> type,String id){T row=em.find(type,id,LockModeType.PESSIMISTIC_WRITE);if(row==null)throw DomainError.missing();em.refresh(row,LockModeType.PESSIMISTIC_WRITE);return row;}
+    /** Refresh an unmodified lookup hint while locking, without first validating its stale version. */
+    public <T> T refreshAndLock(Class<T> type,String id){T row=em.find(type,id);if(row==null)throw DomainError.missing();em.refresh(row,LockModeType.PESSIMISTIC_WRITE);return row;}
     public <T> T add(T row){em.persist(row);return row;}
     public <T> List<T> list(Class<T> type,String where,Map<String,?> params,int page,int size){
         var q=em.createQuery("select r from "+type.getSimpleName()+" r "+where,type);

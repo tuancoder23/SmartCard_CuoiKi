@@ -6,13 +6,14 @@ import java.util.Arrays;
 
 public final class AgentMain {
     public static void main(String[] args)throws Exception{
+        if(args.length>0 && args[0].startsWith("--")){TrustedAgentMain.main(args);return;}
         if(args.length!=3)throw new IllegalArgumentException("Usage: java -jar card-agent.jar backendAgentUrl issuer.p12 alias");
         Console console=System.console();if(console==null)throw new IllegalStateException("Interactive terminal required for private local PIN and keystore entry");
         char[] password=console.readPassword("Mat khau Issuer PKCS12: ");PrivateKey issuer;
         try{KeyStore store=KeyStore.getInstance("PKCS12");try(InputStream in=Files.newInputStream(Path.of(args[1]))){store.load(in,password);}issuer=(PrivateKey)store.getKey(args[2],password);if(!(issuer instanceof java.security.interfaces.ECPrivateKey ec) || ec.getParams().getOrder().bitLength()!=256)throw new IllegalArgumentException("Existing P-256 issuer key required; no key is generated");}
         finally{Arrays.fill(password,'\0');}
-        BackendChannel channel=new BackendChannel(args[0]);char[] code=console.readPassword("Ma ghep doi mot lan tu Website: ");
-        try{channel.pair(new String(code));}finally{Arrays.fill(code,'\0');}
+        BackendChannel channel=new BackendChannel(args[0]);
+        if(!PairingFlow.pair(channel,()->console.readPassword("Ma ghep doi 43 ky tu tu Website (khong phai ID Agent): "),m->console.printf("%s%n",m)))return;
         CardReaders readers=new CardReaders.Pcsc();
         CardWorker.PinPrompt prompt=()->{char[] chars=console.readPassword("Sinh vien nhap PIN rieng tai day (6 chu so): ");try{byte[] result=new byte[chars.length];for(int i=0;i<chars.length;i++){if(chars[i]<'0'||chars[i]>'9')throw new CardWorker.Failure("HOLDER_PIN_REJECTED");result[i]=(byte)chars[i];}return result;}finally{Arrays.fill(chars,'\0');}};
         CardWorker worker=new CardWorker(readers,issuer,prompt,Path.of(".tools","agent-receipts"));AgentLoop loop=new AgentLoop(channel,readers,worker);

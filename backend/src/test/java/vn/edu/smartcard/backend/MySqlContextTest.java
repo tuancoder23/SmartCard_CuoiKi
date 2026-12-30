@@ -13,5 +13,5 @@ class MySqlContextTest {
         r.add("spring.datasource.username",()->System.getenv("DB_USERNAME"));r.add("spring.datasource.password",()->System.getenv("DB_PASSWORD"));r.add("app.scheduler-enabled",()->false);
     }
     @Autowired JdbcTemplate jdbc;
-    @Test void flywayCreatesSchemaAndHibernateValidatesOnActualMySql8(){assertTrue(jdbc.queryForObject("SELECT VERSION()",String.class).startsWith("8."));assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1",Integer.class));}
+    @Test void flywayCreatesSchemaAndHibernateValidatesOnActualMySql8(){assertTrue(jdbc.queryForObject("SELECT VERSION()",String.class).startsWith("8."));assertEquals(5,jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1",Integer.class));assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='card_agent_jobs' AND column_name='admin_session_id'",Integer.class));}
 }

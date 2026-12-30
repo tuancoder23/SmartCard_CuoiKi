@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vn.edu.smartcard.student.controller.BorrowDialogController" spacing="15" prefWidth="560" styleClass="dialog-surface">
+ <Label text="Tạo yêu cầu mượn" styleClass="section-title"/><Label fx:id="equipmentLabel" wrapText="true"/>
+ <Label text="Lý do mượn"/><TextArea fx:id="reasonField" id="reasonField" promptText="Mục đích sử dụng thiết bị" prefRowCount="3" wrapText="true"/>
+ <HBox spacing="18"><VBox spacing="7"><Label text="Ngày dự kiến nhận"/><DatePicker fx:id="borrowDate" id="borrowDate"/></VBox><VBox spacing="7"><Label text="Hạn trả"/><DatePicker fx:id="returnDate" id="returnDate"/></VBox></HBox>
+ <Label text="Sau bước này, hãy kiểm tra lại nội dung và nhập PIN để ký challenge từ Backend." wrapText="true" styleClass="muted"/><Label fx:id="validationLabel" wrapText="true" styleClass="error"/>
+ <HBox spacing="12" alignment="CENTER_RIGHT"><Button fx:id="cancelBorrowButton" id="cancelBorrowButton" text="Hủy" onAction="#cancel"/><Button fx:id="submitBorrowButton" id="submitBorrowButton" text="Xem lại và xác thực" onAction="#submit" styleClass="primary"/></HBox>
+</VBox>

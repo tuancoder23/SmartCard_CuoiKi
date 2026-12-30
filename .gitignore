@@ -14,8 +14,10 @@ target/
 *.log
 *.pid
 node_modules/
+.vite/
 dist/
 admin-web/test-results/
 admin-web/playwright-report/
 admin-web/reports/
 *.receipt
+*.dpapi

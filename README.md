@@ -1,8 +1,26 @@
-# Smart Card quản lý mượn/trả thiết bị — Giai đoạn 1, 2 và 3
+# Smart Card quản lý mượn/trả thiết bị — Giai đoạn 1–5
 
-Applet Java Card Classic, công cụ host `javax.smartcardio`, backend Spring Boot/MySQL, React Admin và Java Card Agent. Hướng dẫn Giai đoạn 1–2 bên dưới được giữ lại; Giai đoạn 3 xem [hướng dẫn Admin](docs/ADMIN_WEB_USER_GUIDE.md), [Card Agent](docs/CARD_AGENT_SETUP_GUIDE.md), [kiến trúc](docs/PHASE3_ARCHITECTURE.md) và [kết quả kiểm thử](docs/PHASE3_TEST_REPORT.md). Chưa triển khai ứng dụng sinh viên JavaFX Giai đoạn 4.
+Applet Java Card Classic, công cụ host `javax.smartcardio`, backend Spring Boot/MySQL, React Admin, Java Card Agent và Student Desktop JavaFX. Hướng dẫn Giai đoạn 1–2 bên dưới được giữ lại; Giai đoạn 3 xem [hướng dẫn Admin](docs/ADMIN_WEB_USER_GUIDE.md), [Card Agent](docs/CARD_AGENT_SETUP_GUIDE.md), [kiến trúc](docs/PHASE3_ARCHITECTURE.md) và [kết quả kiểm thử](docs/PHASE3_TEST_REPORT.md). Giai đoạn 4 xem [cài đặt/chạy/test JavaFX](docs/STUDENT_APP_SETUP_GUIDE.md), [hướng dẫn sinh viên](docs/STUDENT_APP_USER_GUIDE.md), [kiến trúc](docs/PHASE4_ARCHITECTURE.md) và [báo cáo](docs/PHASE4_TEST_REPORT.md).
 
 **Chính sách PIN mới có ưu tiên cao nhất:** mọi thẻ phát hành/cấp lại dùng PIN mặc định `123456`, bắt buộc đổi PIN trong Applet trước đọc dữ liệu/ký nghiệp vụ. PIN mới đúng sáu chữ số ASCII, khác PIN hiện tại và khác mặc định; phải xác thực lại sau đổi. Không reset PIN, không tự thay đổi thẻ đã phát hành. [Chi tiết và rủi ro PIN công khai](docs/PIN_POLICY_UPDATE.md); hướng dẫn PIN tạm ngẫu nhiên ở tài liệu cũ đã được thay thế bởi chính sách này. Cơ chế mật mã, Card Secret riêng và atomic key rewrapping được giữ nguyên.
+
+## Giai đoạn 5 — Tích hợp và sửa lỗi
+
+Đã [sửa INSTALL6985 trên JAVACOS thực tế](docs/JAVACOS_INSTALL_DEBUG_REPORT.md): SCP02/C-MAC, INSTALL9000, registry có instance, SELECT9000, GET_CARD_STATUS000000009000. `scripts/InstallJavacosApplet.ps1 -Mode Plan` chỉ kiểm tra offline; Inspect chỉ đọc; InstallPublic provision public point hiện có bằng GP authenticated, còn Install kiểm tra thêm private keystore tại prompt kín. Không cài lại instance đã tồn tại; không reset/xóa/tải lại package để thử. Issuer-private-key verification/phát hành và JavaFX E2E native còn cần chạy tiếp.
+
+Giai đoạn 5: [khởi động toàn hệ thống](docs/FULL_SYSTEM_STARTUP_GUIDE.md), [test thủ công từng bước](docs/FULL_SYSTEM_E2E_GUIDE.md), [JAVACOS/INSTALL issuer](docs/JAVACOS_INSTALLATION_GUIDE.md), [báo cáo lỗi](docs/PHASE5_BUG_REPORT.md) và [kết quả thực tế](docs/PHASE5_TEST_REPORT.md). Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/TestPhase5.ps1` sau regression để kiểm thử Browser/JavaFX trên schema_test. JAVACOS vẫn cần profile test riêng; không coi jCardSim PASS là nghiệm thu native. Dùng `CheckEnvironment.ps1` và `CheckCardReader.ps1` để chẩn đoán mà không ghi dữ liệu chip.
+
+## Chạy Giai đoạn 4 — Student JavaFX
+
+```powershell
+Set-Location E:\SmartCard_CuoiKi
+# Backend đang chạy trên 8080; Student App không cần Agent hoặc issuer keystore:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\StartStudentApp.ps1 -Build
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\TestStudentApp.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\BuildStudentApp.ps1 -Package
+```
+
+JDK21 + JavaFX21.0.13; token chỉ trong RAM, hồ sơ và ảnh đọc từ chip. Full-system test Admin Website + JavaFX thật + Backend/MySQL + Agent + cùng Applet giả lập có hướng dẫn bốn terminal trong [setup](docs/STUDENT_APP_SETUP_GUIDE.md). Chạy simulator không thay thế nghiệm thu thẻ/reader vật lý, JAVACOS, KDF latency, power-cut hoặc secure messaging; chưa tuyên bố production-ready.
 
 ## Chạy Giai đoạn 3
 
@@ -65,7 +83,7 @@ Package AID: `F0455155495001`; Applet AID: `F045515549500101`. Đây là AID th�
 - [Kết quả và phần chưa xác minh](docs/PHASE1_TEST_REPORT.md).
 - [Interface cho giai đoạn sau](docs/PHASE2_INTERFACES.md).
 
-PIN cố định chỉ xuất hiện trong fixture kiểm thử và ví dụ hướng dẫn. Công cụ phát hành thực tế phải dùng `CardClient.temporaryPin()`, bàn giao PIN qua kênh riêng và không ghi PIN/APDU chứa PIN vào log.
+Phát hành/cấp lại dùng `CardClient.defaultPin()` theo chính sách PIN123456 ở đầu tài liệu; helper `temporaryPin()` chỉ còn dành cho tương thích/kiểm thử. Sinh viên bắt buộc đổi PIN lần đầu; không ghi PIN/APDU chứa PIN vào log. PIN mặc định công khai có rủi ro trước kích hoạt, không tương đương PIN tạm ngẫu nhiên.
 
 ## Backend Giai đoạn 2
 
@@ -87,3 +105,11 @@ Không có password Admin mặc định. Chỉ bootstrap khi admin_users còn tr
 - [Bảo mật và giới hạn](docs/PHASE2_SECURITY_DESIGN.md), [báo cáo kiểm thử](docs/PHASE2_TEST_REPORT.md), [interface Giai đoạn3](docs/PHASE3_INTERFACES.md).
 
 Các kiểm thử backend dùng **MySQL thật và chữ ký Applet jCardSim thật**; jCardSim chỉ có ở test classpath. Các mục JAVACOS/thẻ vật lý chưa nghiệm thu của Giai đoạn1 vẫn được ghi riêng, không coi backend PASS là nghiệm thu chip.
+
+## Trusted Card Agent
+
+Các lệnh bật/tắt dự án theo từng bước: [StratProject.md](StratProject.md).
+
+Đăng ký thiết bị một lần bằng `scripts/RegisterTrustedAgent.ps1`, sau đó chạy toàn hệ thống bằng `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\StartAdminSystem.ps1 -AutoStartAgent`. Windows DPAPI CurrentUser bảo vệ khóa thiết bị và mật khẩu Issuer nếu người dùng chủ động đồng ý ghi nhớ; không thay đổi Applet hoặc tự ghi thẻ.
+
+Xem [hướng dẫn vận hành](docs/TRUSTED_CARD_AGENT_USER_GUIDE.md), [thiết kế và API](docs/TRUSTED_CARD_AGENT_DESIGN.md), [báo cáo kiểm thử](docs/TRUSTED_CARD_AGENT_TEST_REPORT.md).

@@ -38,3 +38,22 @@ Agent không tự retry mutation bị mất ACK. Kiểm tra job trên Website v�
 `TestCardAgent.ps1` dùng Applet thật/jCardSim trong test scope. BrowserFixture là executable test riêng trong backend/src/test, không phải chế độ giả lập ngầm của Agent production. Chạy browser fixture theo ADMIN_WEB_USER_GUIDE.md, tuyệt đối không dùng dữ liệu thẻ thật trong fixture.
 
 Chưa nghiệm thu JAVACOS runtime hoặc thẻ vật lý trong báo cáo Giai đoạn3. Build/verify CAP và test jCardSim không chứng minh bộ nhớ, độ trễ KDF hoặc mất nguồn trên chip thật.
+## Sửa lỗi ghép đôi HTTP401 do nhập ID Agent
+
+ID ngắn8 ký tự trong bảng chỉ định danh Agent, **không phải mã ghép đôi**. Mã ghép đôi có43 ký tự, ở ô có biểu tượng con mắt và chỉ dùng một lần trong2 phút. Không dùng PIN123456, password keystore hoặc Admin token làm mã pairing.
+
+Bản sửa có nút **Sao chép mã ghép đôi** và cảnh báo mã hết hạn. Agent kiểm tra định dạng tại máy, xóa input tạm, cho nhập lại mã mới sau401; không tự gửi lại mã cũ hoặc job ghi. TTL120 giây và ràng buộc Admin session giữ nguyên.
+
+Thao tác trên máy hiện tại:
+
+```powershell
+Set-Location E:\SmartCard_CuoiKi
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\StartCardAgent.ps1 -IssuerKeystore .\.tools\local-issuer\issuer.p12 -IssuerAlias issuer -BackendUrl http://127.0.0.1:8080
+```
+
+1. Nhập kín mật khẩu keystore; đợi dòng hỏi mã43 ký tự.
+2. Giữ Website Admin đăng nhập → Card Agent → **Tạo mã ghép đôi một lần** → **Sao chép mã ghép đôi**.
+3. Dán vào terminal, Enter. Không copy ID Agent trong bảng. Giữ terminal chạy; sau heartbeat bảng sẽ hiển thị đang kết nối nếu pairing thành công.
+4. Nếu401 với mã đúng, tạo mã mới trong phiên Admin còn hiệu lực; nếu Admin hết phiên, đăng nhập lại rồi tạo mã mới. Không kéo dàiTTL/bỏ xác thực. Không gửi mã/password trong chat hoặc log.
+
+Đã kiểm thử Agent25 test và frontend34 test. Ghép đôi phiên người dùng đang mở cần nhập mã mới riêng tại terminal; không tuyên bố đã pair phiên thật chỉ từ kết quả test.

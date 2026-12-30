@@ -8,6 +8,16 @@ const admin = {
   expiresAt: new Date(Date.now() + 60000).toISOString(),
 };
 describe("HTTP contract and credential handling", () => {
+  it("keeps a new session when an old request returns 401", async () => {
+    session.set(admin);
+    let complete!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => { complete = resolve; })));
+    const request = api("/auth/me");
+    session.set({ ...admin, token: "new-memory-session" });
+    complete(new Response('{"code":"SESSION_INVALID"}', { status: 401 }));
+    await expect(request).rejects.toBeInstanceOf(ApiError);
+    expect(session.get()?.token).toBe("new-memory-session");
+  });
   it("uses the Authorization header and does not put token in URLs or browser storage", async () => {
     session.set(admin);
     const storage = vi.spyOn(Storage.prototype, "setItem");

@@ -31,4 +31,20 @@ GET `/user/profile`, `/user/profile/photo`, `/user/equipment`, `/user/equipment-
 
 Đọc hồ sơ/ảnh từ thẻ chỉ sau PIN cá nhân đã xác thực và first-change hoàn tất. Phân biệt dữ liệu MySQL và chip, syncedProfileVersion/profileSyncRequired. Sửa hồ sơ Admin không đồng nghĩa chip đã đổi. Đồng bộ qua Agent phải holder unlock, không recovery key. Thẻ mất/khóa: Admin thu hồi/cấp mới hoặc trả ngoại lệ có lý do; không reset PIN.
 
-OpenAPI hiện hành: OPENAPI_PHASE3.json; binary APDU: APDU_SPECIFICATION.md. Test harness BrowserFixture chỉ minh họa chữ ký thực tế trong test, không được đóng gói vào JavaFX production.
+## Bổ sung khi triển khai JavaFX
+
+`StudentReadModels` bổ sung đúng 8 operations để tránh JavaFX tự join hoặc tải giới hạn 100 dòng từ API cũ. API cũ vẫn giữ nguyên.
+
+| GET `/api/v1/user/...` | Response |
+|---|---|
+| `workspace` | `{profile,card,dashboard}`; số liệu/eligibility và serverTime theo USER session |
+| `views/categories` | Page Category `{id,name,description,status}` ACTIVE |
+| `views/equipment` | Page `{equipment,categoryName}`; filter search/status/categoryId |
+| `views/requests` | Page `{request,equipment,categoryName,requestedAt,handoverProof}` |
+| `views/borrows`, `views/history` | Page `{borrow,equipment,categoryName,returned,returnProof,violations}` |
+| `views/returns` | Page `{returned,borrow,equipment,categoryName,confirmationProof}` |
+| `views/violations` | Page `{violation,equipment,categoryName,createdAt}` |
+
+Page: `{items,page,size,total}`, page bắt đầu 0, size tối đa 100; hỗ trợ search/status phù hợp từng resource. `studentId` luôn từ Actor, không lấy từ filter. Proof metadata chỉ có `{id,purpose,targetId,expiresAt}`; không trả signature. `returned` là object yêu cầu trả, không phải `returnedAt` của phiếu mượn.
+
+OpenAPI hiện hành: [OPENAPI_PHASE4.json](OPENAPI_PHASE4.json), xuất từ Backend đang chạy, 94 operations. OPENAPI_PHASE3.json giữ làm snapshot lịch sử. Binary APDU: APDU_SPECIFICATION.md. Fixture JavaFX mới điều khiển FXML thật và một Simulator dùng chung với Agent; tất cả chỉ ở test sources, không đóng gói vào production.

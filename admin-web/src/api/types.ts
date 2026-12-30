@@ -199,10 +199,21 @@ export interface Overview {
   unpaidViolations: number;
 }
 export interface AgentReader {
+  appletStatus?: string | null;
+  checkedAt?: string | null;
+  ready?: boolean;
   name: string;
   present: boolean;
 }
 export interface Agent {
+  trusted?: boolean;
+  name?: string;
+  deviceId?: string;
+  registrationStatus?: string;
+  credentialExpiresAt?: string;
+  registeredAt?: string;
+  registeredBy?: string;
+  revokedAt?: string;
   id: string;
   expiresAt: string;
   lastSeenAt: string | null;

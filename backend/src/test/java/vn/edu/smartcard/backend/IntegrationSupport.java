@@ -40,7 +40,9 @@ abstract class IntegrationSupport {
     }
     @TestConfiguration static class TestClockConfig {@Bean @Primary MutableClock testClock(){return new MutableClock();}}
     @DynamicPropertySource static void properties(DynamicPropertyRegistry r){
-        r.add("spring.datasource.url",()->System.getenv().getOrDefault("DB_TEST_URL","jdbc:mysql://127.0.0.1:8081/smartcard_equipment_management_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"));
+        String testUrl=System.getenv().getOrDefault("DB_TEST_URL","jdbc:mysql://127.0.0.1:8081/smartcard_equipment_management_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true");
+        if(!testUrl.matches("jdbc:mysql://127\\.0\\.0\\.1:8081/[a-zA-Z0-9_]+_test(\\?.*)?"))throw new IllegalStateException("MySQL8 loopback:8081 dedicated _test schema required before application startup");
+        r.add("spring.datasource.url",()->testUrl);
         r.add("spring.datasource.username",()->System.getenv("DB_USERNAME"));r.add("spring.datasource.password",()->System.getenv("DB_PASSWORD"));r.add("app.scheduler-enabled",()->false);r.add("springdoc.api-docs.enabled",()->true);r.add("springdoc.swagger-ui.enabled",()->true);
     }
     @Autowired MockMvc mvc;@Autowired ObjectMapper json;@Autowired JdbcTemplate jdbc;@Autowired PasswordEncoder encoder;@Autowired MutableClock clock;@Autowired AuthService auth;

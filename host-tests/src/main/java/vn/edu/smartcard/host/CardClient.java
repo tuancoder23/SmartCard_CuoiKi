@@ -16,7 +16,7 @@ public final class CardClient implements AutoCloseable {
     private final Transport transport;
     private final AutoCloseable close;
     public CardClient(Transport transport) { this(transport, () -> {}); }
-    private CardClient(Transport transport, AutoCloseable close) { this.transport=transport; this.close=close; }
+    public CardClient(Transport transport, AutoCloseable close) { this.transport=transport; this.close=close; }
     public static CardClient pcsc(int terminalIndex) throws Exception {
         java.util.List<CardTerminal> terminals=TerminalFactory.getDefault().terminals().list();
         if(terminalIndex<0 || terminalIndex>=terminals.size())throw new IllegalArgumentException("No selected reader");

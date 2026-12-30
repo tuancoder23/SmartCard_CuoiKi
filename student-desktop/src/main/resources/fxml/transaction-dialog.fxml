@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vn.edu.smartcard.student.controller.TransactionDialogController" spacing="15" prefWidth="560" styleClass="dialog-surface">
+ <Label fx:id="transactionTitle" styleClass="section-title"/><Label fx:id="transactionSummary" id="transactionSummary" wrapText="true"/><Label fx:id="proofExpiry" wrapText="true" styleClass="muted"/>
+ <Separator/><Label text="Nhập lại PIN hiện tại để xác thực giao dịch"/><PasswordField fx:id="transactionPin" id="transactionPin" promptText="6 chữ số ASCII" onAction="#sign"/>
+ <Label text="PIN chỉ gửi đến Smart Card. Bằng chứng nhận/trả vẫn chờ Admin xác nhận bàn giao thực tế." styleClass="muted" wrapText="true"/>
+ <Label fx:id="transactionError" id="transactionError" wrapText="true" styleClass="error"/>
+ <HBox spacing="12" alignment="CENTER_RIGHT"><Button fx:id="cancelTransactionButton" id="cancelTransactionButton" text="Hủy" onAction="#cancel"/><Button fx:id="signTransactionButton" id="signTransactionButton" text="Xác thực bằng Smart Card" onAction="#sign" styleClass="primary"/></HBox>
+</VBox>

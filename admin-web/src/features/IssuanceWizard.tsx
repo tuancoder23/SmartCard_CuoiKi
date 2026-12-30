@@ -13,7 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { Issuance, Job, Student } from "../api/types";
 import { date, Failure, Status } from "../components/common";
-import { AgentSelection, JobStatus, useJob } from "./AgentPanel";
+import { AgentSelection, JobStatus, useJob, useAgents } from "./AgentPanel";
 export default function IssuanceWizard({
   student,
   initial,
@@ -31,6 +31,15 @@ export default function IssuanceWizard({
   const [error, setError] = useState<unknown>();
   const requestId = useRef(crypto.randomUUID());
   const job = useJob(jobId);
+  const agents = useAgents();
+  const selected = agents.data?.find((a) => a.id === agent && a.connected);
+  const selectedReader = selected?.readers.find((r) => r.name === reader && r.present);
+  const cardReady = !!selectedReader && (!selected?.trusted || selectedReader.ready === true);
+  const [inspectId, setInspectId] = useState<string>();
+  const inspection = useJob(inspectId);
+  useEffect(() => {
+    if (inspection.data?.status === "SUCCEEDED") cache.invalidateQueries({queryKey:["agents"]});
+  }, [inspection.data?.status]);
   const history = useQuery({
     queryKey: ["issuance-jobs", initial?.id],
     queryFn: () =>
@@ -171,11 +180,22 @@ export default function IssuanceWizard({
             setReader(r);
           }}
         />
+        {selected?.trusted && (
+          <>
+            <Alert type={cardReady ? "success" : "warning"} showIcon
+              title={cardReady ? "Applet UNISSUED đã được kiểm tra — sẵn sàng phát hành" : "Cần kiểm tra Applet trên thẻ trước khi phát hành"}
+              description="Kết quả có hiệu lực 60 giây. Giữ nguyên thẻ trong reader. Agent sẽ kiểm tra lại thẻ ngay trước khi ghi. Đọc trạng thái sẽ SELECT Applet và có thể kết thúc phiên xác thực đang có trên thẻ." />
+            <Button disabled={!agent || !reader || busy || (!!inspection.data && ["QUEUED","RUNNING"].includes(inspection.data.status))} onClick={async()=>{
+              try{const result=await api<Job>(`/admin/card-agents/${agent}/jobs`,{method:"POST",body:{operation:"INSPECT",reader,requestId:crypto.randomUUID()}});setInspectId(result.id);}catch(e){setError(e);}
+            }}>Kiểm tra Applet trước phát hành</Button>
+            <JobStatus job={inspection.data} />
+          </>
+        )}
         {!issuance && (
           <Button
             type="primary"
             loading={busy}
-            disabled={!student.photoContentType || !agent || !reader}
+            disabled={!student.photoContentType || !agent || !reader || !cardReady}
             onClick={start}
           >
             Tạo phiên phát hành từ Backend
@@ -216,7 +236,7 @@ export default function IssuanceWizard({
               <Button
                 type="primary"
                 loading={busy}
-                disabled={!reader}
+                disabled={!reader || !cardReady}
                 onClick={() =>
                   modal.confirm({
                     title: "Ghi vào thẻ chưa phát hành?",

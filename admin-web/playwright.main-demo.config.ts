@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({testDir:'../.tools/main-demo/spec',outputDir:'reports/main-demo-artifacts',workers:1,retries:0,timeout:1200000,expect:{timeout:120000},reporter:[['list'],['json',{outputFile:'reports/main-demo-e2e.json'}]],use:{actionTimeout:30000,baseURL:'http://127.0.0.1:3000',browserName:'chromium',headless:false,viewport:{width:1440,height:1000},trace:'off',video:'off',screenshot:'only-on-failure'}});

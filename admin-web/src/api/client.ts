@@ -24,6 +24,9 @@ const messages: Record<string, string> = {
   EQUIPMENT_IN_WORKFLOW:
     "Thiết bị đang trong quy trình mượn/trả, không thể sửa trạng thái.",
   AGENT_OFFLINE: "Agent chưa kết nối hoặc phiên pairing đã hết hạn.",
+  CARD_NOT_READY: "Reader chưa có thẻ sẵn sàng. Kiểm tra kết nối và đọc trạng thái Applet.",
+  AGENT_REVOKED: "Thiết bị đã bị thu hồi. Cần Admin phê duyệt đăng ký lại.",
+  DEVICE_CREDENTIAL_EXPIRED: "Đăng ký thiết bị đã hết hạn. Chạy RegisterTrustedAgent.ps1 và dùng mã ghép đôi mới.",
   CARD_CONTEXT_MISMATCH: "Thẻ kết nối không khớp ngữ cảnh tác vụ.",
   PUBLIC_KEY_IMMUTABLE: "Khóa công khai đã đăng ký không thể thay thế.",
 };
@@ -90,7 +93,8 @@ export async function api<T>(
     } catch {
       /* Never show HTML, stack traces or arbitrary server messages. */
     }
-    if (response.status === 401) session.set(null);
+    if (response.status === 401 && token && session.get()?.token === token)
+      session.set(null);
     throw new ApiError(response.status, code);
   }
   if (options.blob) return (await response.blob()) as T;

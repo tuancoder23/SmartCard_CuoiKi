@@ -69,7 +69,10 @@ public class AdminReadModels {
     @GetMapping("/transaction-proofs") public List<ProofView> proofs(@AuthenticationPrincipal Actor a,@RequestParam String purpose,@RequestParam String targetId){
         auth.admin(a);DomainError.require(Set.of("BORROW_HANDOVER","RETURN_CONFIRMATION").contains(purpose),"INVALID_PROOF_PURPOSE");
         List<ProofView> result=new ArrayList<>();
-        for(AuthChallenge c:db.list(AuthChallenge.class,"where r.status='VERIFIED' and r.purpose=:p and r.expiresAt>:n order by r.createdAt desc",Map.of("p",purpose,"n",clock.instant()),0,100)){
+        // Apply the target predicate before LIMIT; unrelated newer proofs must
+        // never hide a still-valid proof required by a physical handover.
+        List<String> ids=jdbc.queryForList("SELECT id FROM auth_challenges WHERE status='VERIFIED' AND purpose=? AND expires_at>? AND JSON_UNQUOTE(JSON_EXTRACT(transaction_context,'$.targetId'))=? ORDER BY created_at DESC LIMIT 100",String.class,purpose,java.sql.Timestamp.from(clock.instant()),targetId);
+        for(String id:ids){AuthChallenge c=db.get(AuthChallenge.class,id);
             try{var context=json.readValue(c.transactionContext,TransactionAuthorizer.Context.class);if(targetId.equals(context.targetId()))result.add(new ProofView(c.id,c.purpose,context.targetId(),c.expiresAt));}catch(Exception e){throw new DomainError("INVALID_TRANSACTION_CONTEXT",409);}
         }return result;
     }
